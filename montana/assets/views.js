@@ -314,7 +314,7 @@
     var ck = NX.state.cell, M = C.mapping, yr = M.latest, m = M.years[yr].cells[ck], cuts = C.naep.cuts[ck], cur = curTest(), old = oldTest(), un = M.unmapped;
     var T_ = esc(cur.short || cur.name || "the current test"), O_ = esc(old.name || "the earlier test");
     var yrsM = Object.keys(M.years).sort(), prevY = yrsM[yrsM.indexOf(yr) - 1], pm = prevY ? M.years[prevY].cells[ck] : null;
-    var s = '<p class="answer"><strong>For ' + T_ + ", that is not known yet.</strong> The one bridge between a state’s standard and the NAEP scale is NCES’s state mapping study, and it has not mapped " + T_ + ". Its newest edition (" + yr + ") covers " + ST + "’s earlier test, " + O_ + ".</p>";
+    var s = '<p class="answer"><strong>For ' + T_ + ", that is not known yet.</strong> The bridge this site uses between a state’s standard and the NAEP scale is NCES’s state mapping study, and it has not mapped " + T_ + ". Its newest edition (" + yr + ") rests on results from " + ST + "’s earlier test, " + O_ + ".</p>";
     s += '<p class="because">The mapping places a standard on the NAEP scale. It does not convert scores, and it says nothing about how students did on ' + T_ + ".</p>";
     s += h.brk("Earlier test, closed: " + O_ + (old.span ? ", " + esc(old.span) : ""));
     s += '<div class="closed">' + h.cellSeg();

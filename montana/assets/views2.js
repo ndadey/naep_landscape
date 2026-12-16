@@ -349,7 +349,7 @@
     var cov = CELLS.map(function (k) { return M.years[yr].cells[k].covPop; }).filter(function (v) { return v != null; });
     var maxRe = Math.max.apply(null, rows.map(function (r) { return r.x.re; }));
     var sw = (st.statewide || []).filter(function (r) { return r.prog === st.current; }), overlap = sw.length && +L >= sw[0].y;
-    var s = '<p class="answer"><strong>Not for ' + esc(MAST) + ".</strong> The one bridge between a state’s standard and the NAEP scale is NCES’s state mapping study. For " + ST + " it covers only the earlier test, " + O_ + ": solid through " + yrs[yrs.length - 2] + " and thinner in " + yr + (cov.length ? ", when it rests on schools with " + f.r0(Math.min.apply(null, cov)) + " to " + f.r0(Math.max.apply(null, cov)) + " percent of students" : "") + ".</p>";
+    var s = '<p class="answer"><strong>Not for ' + esc(MAST) + ".</strong> The bridge this site uses between a state’s standard and the NAEP scale is NCES’s state mapping study. For " + ST + " it covers only the earlier test, " + O_ + ": solid through " + yrs[yrs.length - 2] + " and thinner in " + yr + (cov.length ? ", when it rests on schools with " + f.r0(Math.min.apply(null, cov)) + " to " + f.r0(Math.max.apply(null, cov)) + " percent of students" : "") + ".</p>";
     s += '<p class="because">The mapping places a standard on the NAEP scale. It does not convert scores, so it cannot carry a ' + esc(MAST) + " result onto the NAEP scale, or a NAEP result onto the " + esc(MAST) + " scale.</p>";
     s += '<p class="because"><b>What a fair comparison of the two tests would need.</b> Change within each test over the same window, in standard deviation units, taken from means and standard deviations or from several cut scores. One percent-proficient figure is the weakest route.' + (sw.length ? " " + esc(MAST) + " has " + f.words(sw.length) + (sw.length === 1 ? " year" : " years") + " of statewide results" + (overlap ? "." : ", and no NAEP result falls inside them yet.") : "") + "</p>";
     s += h.brk("Earlier test, closed: " + O_ + (old.span ? ", " + esc(old.span) : ""));
@@ -363,6 +363,7 @@
     s += h.notes([
       "<b>Anything about " + esc(MAST) + ".</b> " + esc(M.unmapped.note),
       "<b>A score crosswalk.</b> The mapping is an equipercentile link built from school-level percentages. It is not a concordance of student scores.",
+      "<b>What other linkings would show.</b> Research linkings exist that place district and group results from state tests on a NAEP-based scale. They rest on their own assumptions, and this site does not use them.",
       "<b>Why a level label moved.</b> The label depends on the estimate and its standard error together."
     ], null);
     s += h.usefor("bounding claims about how demanding the state’s earlier standard was.", "converting state test scores to NAEP scores, or any statement about " + esc(MAST) + ".");

@@ -62,7 +62,7 @@ window.STATE_CONFIG = {
   },
 
   /* NCES Mapping State Proficiency Standards Onto the NAEP Scales.
-   * This is the one bridge between a state's proficiency standard and the NAEP scale. It places a
+   * This is the bridge this site uses between a state's proficiency standard and the NAEP scale. It places a
    * STANDARD on the NAEP scale. It does not convert scores or percentages, so no state-test
    * percentage is stored here beside a NAEP percentage.
    * program = the state test whose standard was mapped (a key in stateTest.programs).
@@ -94,7 +94,8 @@ window.STATE_CONFIG = {
         }
       },
       "2024": {
-        program: "Smarter Balanced, in the schools that still gave it", src: "map2024",
+        /* NCES’s 2024 tables name no testing program for Montana (2019 and 2022 say SBAC). */
+        program: "Not named by NCES. The schools with results still gave Smarter Balanced.", src: "map2024",
         cells: {
           G4M: { eq: 246, se: 1.9, re: 0.2, level: "Proficient", covSchools: 56.5, covPop: 51.9 },
           G8M: { eq: 299, se: 2.5, re: 0.2, level: "Proficient", covSchools: 56.8, covPop: 55.1 },
@@ -103,10 +104,10 @@ window.STATE_CONFIG = {
         }
       }
     },
-    coverageNote: "For 2024 NCES could link state test results for schools representing only about 52 to 55 percent of Montana’s students. In most states the figure is close to 100 percent. Montana was moving from Smarter Balanced to MAST that year.",
+    coverageNote: "For 2024 NCES could link state test results for schools representing only about 52 to 55 percent of Montana’s students. Most states are at 90 percent or more. NCES’s 2024 tables name no testing program for Montana. OPI’s overview of 2023-24 shows that the schools with results that year were those outside the MAST pilot, which gave the earlier tests.",
     unmapped: {
       program: "MAST",
-      note: "MAST, the state test since 2024-25, has not been placed on the NAEP scale. NCES’s newest mapping (2024) covers the earlier test, Smarter Balanced."
+      note: "MAST, the state test since 2024-25, has not been placed on the NAEP scale. NCES’s newest mapping (2024) rests on 2023-24 results, from the schools that still gave the earlier test, Smarter Balanced."
     }
   },
 
@@ -137,7 +138,7 @@ window.STATE_CONFIG = {
         who: "Nearly every student in the tested grades", grades: "Grades 3 to 8", when: "Every year, in short testlets across the school year",
         reports: "Students, schools, districts and the state", comparable: "With itself from 2024-25 on. Not with other states’ tests, not with NAEP, and not with Smarter Balanced.",
         setBy: "The state, against Montana’s own content standards",
-        note: "A through-year test given in short testlets across the school year. Piloted for two years. Its first full statewide administration was in 2024-25, which OPI calls a new baseline.",
+        note: "MAST is given as several short testlets in place of one end-of-year test. Almost half of students took part in a pilot in 2023-24. Its first full statewide administration was in 2024-25, which OPI calls a new baseline.",
         src: "mast2025"
       }
     },
@@ -146,15 +147,17 @@ window.STATE_CONFIG = {
       { year: 2025, schoolYear: "2024-25", from: "sbac", to: "mast", label: "MAST becomes the statewide test", note: "OPI describes 2024-25 as a new baseline for measuring future progress." }
     ],
     flags: {
-      partial: "In 2023-24 about 54 percent of grade 3 to 8 students took Smarter Balanced: those in schools outside the MAST pilot. That is not the same population as earlier years.",
+      partial: "In 2023-24 about 54 percent of grade 3 to 8 students took the earlier state tests in math and English language arts: those in schools outside the MAST pilot. That is not the same population as earlier years.",
       notComparable: "MAST and Smarter Balanced are different tests with different proficiency standards. A MAST percentage cannot be compared with a Smarter Balanced percentage.",
       firstTrend: "2025-26 is the first year MAST results can be compared with a prior year.",
       combined: "MAST percentages here combine grades 3 to 8. NAEP reports grades 4 and 8 separately."
     },
     flagSrc: { partial: "opi2024" },
-    /* Statewide results of the current test only, all tested grades combined. */
+    /* Statewide results of the current test only, all tested grades combined.
+     * Both years are cited to OPI’s release of November 12, 2026, which states them in one sentence:
+     * ELA 43.1% to 45.6%, math 36.9% to 40.5%. */
     statewide: [
-      { y: 2025, schoolYear: "2024-25", prog: "mast", ela: 43.1, math: 36.9, src: "mast2025" },
+      { y: 2025, schoolYear: "2024-25", prog: "mast", ela: 43.1, math: 36.9, src: "mast2026" },
       { y: 2026, schoolYear: "2025-26", prog: "mast", ela: 45.6, math: 40.5, src: "mast2026" }
     ],
     /* By grade and subject. Left empty until a state confirms the figures. */
@@ -194,7 +197,7 @@ window.STATE_CONFIG = {
       id: "hb352", name: "Early literacy targeted interventions", cite: "HB 352 (2023), MCA 20-7-1803",
       subject: "reading", firstFall: 2024, firstFallAssumed: false,
       entryGrade: -1, lastGrade: 3,
-      reach: "In effect since July 1, 2024. Optional for districts, with parental consent, for children below the expected reading trajectory: a classroom program at age 4, a home program from age 4 through grade 2, and a summer jumpstart program before kindergarten through grade 3.",
+      reach: "In effect since July 1, 2024. Districts may offer eligible children a classroom program or a home program from age 4, or a summer jumpstart program before kindergarten through grade 3. A child is eligible when a parent asks for an evaluation and the child is below the trajectory toward grade 3 proficiency.",
       share: "Only eligible children in participating districts take part, so even a program that works would move a statewide average very little at first.",
       confound: "",
       src: "hb352"
@@ -203,7 +206,7 @@ window.STATE_CONFIG = {
       id: "hb338", name: "Early numeracy targeted interventions", cite: "HB 338 (2025), Ch. 439, L. 2025",
       subject: "math", firstFall: 2025, firstFallAssumed: true,
       entryGrade: -1, lastGrade: 3,
-      reach: "Signed May 5, 2025. Adds early numeracy to the early literacy targeted intervention programs.",
+      reach: "Passed in the 2025 legislative session. Adds numeracy to the early targeted intervention programs.",
       share: "Only eligible children in participating districts take part.",
       confound: "",
       src: "hb338"
@@ -240,32 +243,32 @@ window.STATE_CONFIG = {
     map2024: {
       short: "NCES state mapping, 2024",
       label: "Mapping State Proficiency Standards Onto the NAEP Scales, 2024 results (NCES 2027-019)",
-      url: "https://nces.ed.gov/nationsreportcard/studies/statemapping/",
-      what: "Where Montana’s proficiency standard sits on the NAEP scale in 2024, with coverage and error. Key findings last updated December 3, 2026."
+      url: "https://nces.ed.gov/nationsreportcard/studies/statemapping/2024_key_findings.aspx",
+      what: "Where NCES placed Montana’s earlier proficiency standard on the NAEP scale in 2024, with its level range, coverage and error. Key findings last updated December 3, 2026. Scores and errors are in tables 2024a, 2024b, 2024e and 2024f."
     },
     map2022: {
       short: "NCES state mapping, 2022",
       label: "Mapping State Proficiency Standards Onto the NAEP Scales, 2022 results (NCES 2026-014)",
-      url: "https://nces.ed.gov/nationsreportcard/studies/statemapping/",
-      what: "The same mapping for 2022."
+      url: "https://nces.ed.gov/nationsreportcard/studies/statemapping/data_tables.aspx",
+      what: "The same mapping for 2022 (tables 2022a and 2022b). NCES lists Montana’s testing program as SBAC."
     },
     map2019: {
       short: "NCES state mapping, 2019",
       label: "Mapping State Proficiency Standards Onto the NAEP Scales, 2019 results",
-      url: "https://nces.ed.gov/nationsreportcard/studies/statemapping/",
-      what: "The same mapping for 2019."
+      url: "https://nces.ed.gov/nationsreportcard/studies/statemapping/data_tables.aspx",
+      what: "The same mapping for 2019 (tables 2019a and 2019b). NCES lists Montana’s testing program as SBAC."
     },
     mast2025: {
       short: "OPI assessment overview, 2024-25",
       label: "Montana OPI, 2024-2025 Statewide Assessment Data Overview",
       url: "https://archive.legmt.gov/content/Committees/Interim/2025-2026/EDIC/Nov-2026/OPI-assessment-overview.pdf",
-      what: "First full statewide MAST results (2024-25) and how MAST replaced Smarter Balanced."
+      what: "MAST’s first full statewide administration in 2024-25, which OPI calls a new baseline, and how the test is given."
     },
     opi2024: {
       short: "OPI assessment overview, 2023-24",
       label: "Montana OPI, 2023-2024 Assessment Data Overview",
       url: "https://opi.mt.gov/Portals/182/Page%20Files/Statewide%20Testing/Landing%20Page/2023-2024_Assessment_Data_Overview.pdf",
-      what: "Which students took Smarter Balanced in 2023-24, the last year before MAST."
+      what: "Which students took the earlier state tests in 2023-24, the last year before MAST, and the size of the MAST pilot."
     },
     snapshots: {
       short: "NCES 2024 State Snapshots",
@@ -277,18 +280,18 @@ window.STATE_CONFIG = {
       short: "OPI release, Nov. 12, 2026",
       label: "Montana OPI news release, November 12, 2026",
       url: "https://content.govdelivery.com/accounts/MTOPI/bulletins/432634e",
-      what: "MAST results for 2025-26 and the change from 2024-25."
+      what: "Statewide MAST proficiency for 2024-25 and 2025-26, stated together."
     },
     sb140: {
       short: "MCA 20-7-469",
       label: "Montana Code Annotated 20-7-469 (SB 140, 2019)",
-      url: "https://leg.mt.gov/bills/mca/title_0200/chapter_0070/part_0040/section_0690/0200-0070-0040-0690.html",
+      url: "https://mca.legmt.gov/bills/mca/title_0200/chapter_0070/part_0040/section_0690/0200-0070-0040-0690.html",
       what: "Dyslexia screening and intervention requirements."
     },
     hb352: {
       short: "MCA 20-7-1803",
       label: "Montana Code Annotated 20-7-1803 (HB 352, 2023)",
-      url: "https://leg.mt.gov/bills/mca/title_0200/chapter_0070/part_0180/section_0030/0200-0070-0180-0030.html",
+      url: "https://mca.legmt.gov/bills/mca/title_0200/chapter_0070/part_0180/section_0030/0200-0070-0180-0030.html",
       what: "Early literacy targeted intervention programs and who is eligible."
     },
     hb338: {
