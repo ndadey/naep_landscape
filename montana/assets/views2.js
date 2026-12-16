@@ -74,7 +74,7 @@
     s += '<div class="scroll"><table class="data"><caption>Verbs the data has earned.</caption><thead><tr><th scope="col">NCES’s test says</th><th scope="col">You can write</th><th scope="col">Do not write</th></tr></thead><tbody>' +
       '<tr><th scope="row">' + chip("H", "Higher") + "</th><td>rose, increased, was higher than</td><td>surged, soared, unless the size supports it</td></tr>" +
       '<tr><th scope="row">' + chip("L", "Lower") + "</th><td>fell, declined, was lower than</td><td>plummeted, collapsed, unless the size supports it</td></tr>" +
-      '<tr><th scope="row">' + chip("E", "No significant difference") + "</th><td>did not change significantly, was not significantly different from</td><td>flat, unchanged, held steady, stable, stagnant</td></tr></tbody></table></div>";
+      '<tr><th scope="row">' + chip("E", "Not significantly different") + "</th><td>did not change significantly, was not significantly different from</td><td>flat, unchanged, held steady, stable, stagnant</td></tr></tbody></table></div>";
     s += h.notes([
       "<b>That nothing changed.</b> A result that is not significant means NAEP could not detect a change of this size, not that there was none.",
       "<b>Why.</b> A change in scores is not evidence about any cause."

@@ -42,7 +42,7 @@
     pre: function () { return tally(function (k) { return q.vsYear(k, PRE); }); },
     base: function () { return tally(vsBase); }
   };
-  var SHORT = { H: "Higher", L: "Lower", E: "No significant difference" };
+  var SHORT = { H: "Higher", L: "Lower", E: "Not significantly different" };
   function dpts(d) { var r = Math.round(Math.abs(d)); return f.sg(d) + (r === 1 ? " point" : " points"); }
   function nice(label) {
     return ({ "Identified as students with disabilities": "Students with disabilities", "Not identified as students with disabilities": "Students without disabilities", "ELL": "English learners", "Not ELL": "Students who are not English learners", "Economically disadvantaged": "Economically disadvantaged students", "Not economically disadvantaged": "Students who are not economically disadvantaged", "Male": "Boys", "Female": "Girls", "White": "White students", "Black": "Black students", "Hispanic": "Hispanic students", "Asian/Pacific Islander": "Asian/Pacific Islander students", "American Indian/Alaska Native": "American Indian/Alaska Native students", "Two or more races": "Students of two or more races" })[label] || label;
@@ -166,7 +166,7 @@
         cmpCell(q.vsNation(k), "Against the nation", "r1") + cmpCell(q.vsYear(k, PRIOR), "Against " + PRIOR, "r2first") + cmpCell(q.vsYear(k, PRE), "Against " + PRE, "") + cmpCell(vsBase(k), "Against " + by, "", " since " + by) + "</tr>";
     });
     s += "</tbody></table>";
-    s += '<p class="keyline"><span>' + chip("H", "Higher") + " " + chip("L", "Lower") + " " + chip("E", "No significant difference") + " are NCES’s own significance tests.</span><span>Each bar is the difference in score points with an approximate 95% interval. The dashed tick is zero. A filled dot means NCES found a difference.</span></p></div>";
+    s += '<p class="keyline"><span>' + chip("H", "Higher") + " " + chip("L", "Lower") + " " + chip("E", "Not significantly different") + " are NCES’s own significance tests.</span><span>Each bar is the difference in score points with an approximate 95% interval. The dashed tick is zero. A filled dot means NCES found a difference.</span></p></div>";
     s += h.srcs(["naep"]);
     el.innerHTML = s;
   };

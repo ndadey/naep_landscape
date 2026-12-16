@@ -675,8 +675,38 @@
   var lastW = 0, timer = null;
   window.addEventListener("resize", function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; renderAll(); } }, 160);
+    timer = setTimeout(function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; renderAll(); landingLine(); } }, 160);
   });
+
+  /* Where a link to a section stops. The header stays on screen, and on a page with section tabs so do the tabs,
+     so a section has to stop below both. Otherwise its heading, the question the reader came for, is hidden. */
+  function landingLine() {
+    var head = document.querySelector(".site-head"), tabs = document.querySelector(".subnav");
+    var bars = (head ? head.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
+    document.documentElement.style.scrollPaddingTop = Math.max(76, bars + 8) + "px";
+  }
+  /* A link to a section of another page. The browser scrolls to the section before the views are drawn and before
+     the web fonts arrive, and each of those moves the section. So the page lines the section up again after each,
+     for a few seconds, and stops as soon as the reader moves the page. */
+  function settle() {
+    landingLine();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(landingLine);
+    var id = location.hash.slice(1); try { id = decodeURIComponent(id); } catch (err) { /* keep the text as written */ }
+    var el = id && document.getElementById(id); if (!el) return;
+    var root = document.documentElement, live = true;
+    function stop() { live = false; }
+    function go() {
+      if (!live) return;
+      landingLine();
+      var was = root.style.scrollBehavior; root.style.scrollBehavior = "auto"; el.scrollIntoView(); root.style.scrollBehavior = was;
+    }
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, stop, { capture: true, passive: true }); });
+    go();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.requestAnimationFrame(go); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { window.requestAnimationFrame(go); });
+    window.addEventListener("load", function () { window.requestAnimationFrame(go); });
+    window.setTimeout(stop, 8000);
+  }
 
   NX.start = function () {
     /* A grade and subject can be handed to this page in the address (?cell=G8M) or by a link on another page of the site. */
@@ -684,7 +714,7 @@
     else { try { var sc = window.sessionStorage.getItem("nx-cell"); if (sc && D.cells[sc]) NX.state.cell = sc; window.sessionStorage.removeItem("nx-cell"); } catch (err) { /* storage is not available: the default grade and subject is shown */ } }
     lastW = window.innerWidth;
     chrome(); renderAll(); subnav();
-    if (location.hash && location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    settle();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { NX.start(); });
   else setTimeout(function () { NX.start(); }, 0);
