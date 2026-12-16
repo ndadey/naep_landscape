@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{state} on NAEP: for the press</title>
+<meta name="description" content="NAEP results for reporters and editors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="press">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow" data-fill="For the press"></p>
+  <h1 data-fill="Headlines the data supports"></h1>
+  <p class="lede" data-fill="Four true ways to frame {state}’s results, the verbs each comparison has earned, what “proficient” means, and what to check before a story assigns credit or blame."></p>
+</header>
+</div>
+<div id="subnav"></div>
+<div class="wrap">
+  <section class="view" id="headline" data-view="frames" data-nav="Headlines" data-q="What is the accurate headline?"></section>
+  <section class="view" id="change" data-view="change" data-nav="Up or down" data-q="Did scores go up or down?"></section>
+  <section class="view" id="proficient" data-view="proficient" data-nav="Proficient" data-q="What does “proficient” mean here?" data-aud="press"></section>
+  <section class="view" id="credit" data-view="credit" data-nav="Credit and blame" data-q="Who gets credit or blame?"></section>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<noscript><p class="wrap">This site draws every number from its data files with JavaScript, so that no figure is typed by hand. Please turn JavaScript on to read it.</p></noscript>
+<script src="data/naep-data.js"></script>
+<script src="data/state-config.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/views.js"></script>
+<script src="assets/views2.js"></script>
+</body>
+</html>

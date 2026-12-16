@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{state} on NAEP: methods and sources</title>
+<meta name="description" content="Where every number on this site comes from, how verdicts are made, and what is missing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="methods">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow" data-fill="Methods and sources"></p>
+  <h1 data-fill="Where every number comes from"></h1>
+  <p class="lede" data-fill="This page shows the trail behind the site: the data pull and a check against NCES’s published reports, the sources, the rules that turn data into sentences, and what the site does not have."></p>
+</header>
+</div>
+<div id="subnav"></div>
+<div class="wrap">
+  <section class="view" id="provenance" data-view="provenance" data-nav="Provenance" data-q="How do I know the numbers are right?"></section>
+  <section class="view" id="sources" data-view="sources" data-nav="Sources" data-q="What are the sources?"></section>
+  <section class="view" id="rules" data-nav="Rules">
+    <div class="q"><h2>How does the site decide what to say?</h2></div>
+    <p class="answer">By fixed rules, the same for every grade, subject and audience. No sentence on this site is written by hand around a number.</p>
+    <div class="cards2">
+      <div class="mini"><h3>Higher, lower, not significantly different</h3><p>These words come only from the NAEP Data Service’s own significance tests: one test for each pair of years, one for the state against the nation, and one call listing every state at once for state-to-state comparisons, so that NCES’s adjustment for making many comparisons applies. The site never recomputes a test.</p></div>
+      <div class="mini"><h3>Words the site will not use</h3><p>Flat, unchanged, held steady and stable all assert that nothing changed. A result that is not significant only means NAEP could not detect a change, so the site says “not significantly different”, or on the public page “no measurable difference”.</p></div>
+      <div class="mini"><h3>Margins of error and intervals</h3><p>A margin of error is 1.96 times the published standard error. An interval around a difference is the difference plus or minus 1.96 times the square root of the two squared standard errors added together. Intervals are for display. Where an interval and NCES’s test disagree, the site follows NCES.</p></div>
+      <div class="mini"><h3>Rounding</h3><p>Scores are shown as whole numbers, as NCES publishes them. Differences are computed before rounding, so a difference can be one point away from what subtracting two rounded scores gives.</p></div>
+      <div class="mini"><h3>The nation, and the trend line</h3><p>“The nation” is public schools nationwide, the group NCES uses when it compares a state. Trend lines start at the first year in which accommodations were permitted and the state took part, which is why math and reading start in different years.</p></div>
+      <div class="mini"><h3>Which student groups are flagged</h3><p>A group is flagged when NCES’s test finds its score lower than the comparison year, or lower than the same group nationally. Groups that make up more than 80 percent of students are left out, because they mirror the overall result. Groups NAEP cannot report are listed under what is missing.</p></div>
+      <div class="mini"><h3>When a program can show up</h3><p>For each program the site adds the years it takes the youngest and oldest children served in its first school year to reach grade 4 or grade 8, then finds the next NAEP administration. That is arithmetic about timing. It is not evidence about effect.</p></div>
+      <div class="mini"><h3>Claim verdicts</h3><p>Each claim is checked by a named rule against the same data. “Supported” needs a significant result in every grade and subject the claim covers. Questions about causes, grade level, districts and schools are marked as ones NAEP cannot answer.</p></div>
+    </div>
+  </section>
+  <section class="view" id="missing" data-view="missing" data-nav="What is missing" data-q="What does this site not have?"></section>
+  <section class="view" id="update" data-nav="Updating">
+    <div class="q"><h2>How is the site updated?</h2></div>
+    <p class="answer">Two files hold everything that changes: one for NAEP data and one for facts about the state. The pages and the code hold no numbers and no state names.</p>
+    <div class="cards2">
+      <div class="mini"><h3>When new NAEP results are released</h3><ul class="plain">
+        <li>Run the data pull for the state and replace <span class="mono">data/naep-data.js</span>.</li>
+        <li>Open this page and read the check against NCES’s published snapshot reports. Update the reference values in the state file to the new reports first.</li>
+        <li>Read every page once. The sentences rewrite themselves, so check that each still reads sensibly.</li>
+      </ul></div>
+      <div class="mini"><h3>When something changes in the state</h3><ul class="plain">
+        <li>Edit <span class="mono">data/state-config.js</span>: state test results, NCES mapping values, laws and programs, claims to check, sources.</li>
+        <li>Give every new fact a source, or mark it assumed. Assumed facts are labelled on the page.</li>
+        <li>For another state, replace both files. Nothing else changes.</li>
+      </ul></div>
+    </div>
+  </section>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<noscript><p class="wrap">This site draws every number from its data files with JavaScript, so that no figure is typed by hand. Please turn JavaScript on to read it.</p></noscript>
+<script src="data/naep-data.js"></script>
+<script src="data/state-config.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/views.js"></script>
+<script src="assets/views2.js"></script>
+</body>
+</html>

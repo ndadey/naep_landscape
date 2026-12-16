@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{state} on NAEP: for district and school leaders</title>
+<meta name="description" content="NAEP results for district and school leaders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="districts">
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow" data-fill="For district and school leaders"></p>
+  <h1 data-fill="Where NAEP stops, and what to do with it locally"></h1>
+  <p class="lede" data-fill="NAEP describes {state} as a whole. This page shows where it stops, how to read the state’s own test beside it, and how to turn statewide results into questions for your own data."></p>
+</header>
+</div>
+<div id="subnav"></div>
+<div class="wrap">
+  <section class="view" id="ladder" data-view="ladder" data-nav="My district" data-q="Does NAEP say anything about my district?"></section>
+  <section class="view" id="statetest" data-view="statetest" data-nav="The state test" data-q="How do I read the state test next to NAEP?"></section>
+  <section class="view" id="hypotheses" data-view="hypotheses" data-nav="Check locally" data-q="What should I check in my own data?"></section>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<noscript><p class="wrap">This site draws every number from its data files with JavaScript, so that no figure is typed by hand. Please turn JavaScript on to read it.</p></noscript>
+<script src="data/naep-data.js"></script>
+<script src="data/state-config.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/views.js"></script>
+<script src="assets/views2.js"></script>
+</body>
+</html>
