@@ -640,6 +640,10 @@
   NX.renderAll = renderAll;
 
   document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[data-setcell]") : null; if (!a) return;
+    try { window.sessionStorage.setItem("nx-cell", a.getAttribute("data-setcell")); } catch (err) { /* the link still works without it */ }
+  });
+  document.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button[data-cell],button[data-since],button[data-grade]") : null; if (!b) return;
     var host = b.closest("[data-view]"), attr = b.hasAttribute("data-cell") ? "cell" : b.hasAttribute("data-since") ? "since" : "grade", val = b.getAttribute("data-" + attr);
     NX.state[attr] = val; renderAll();
@@ -656,7 +660,9 @@
   });
 
   NX.start = function () {
+    /* A grade and subject can be handed to this page in the address (?cell=G8M) or by a link on another page of the site. */
     var m = /[?&]cell=(G[48][MR])/.exec(location.search); if (m && D.cells[m[1]]) NX.state.cell = m[1];
+    else { try { var sc = window.sessionStorage.getItem("nx-cell"); if (sc && D.cells[sc]) NX.state.cell = sc; window.sessionStorage.removeItem("nx-cell"); } catch (err) { /* storage is not available: the default grade and subject is shown */ } }
     lastW = window.innerWidth;
     chrome(); renderAll(); subnav();
     if (location.hash && location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }

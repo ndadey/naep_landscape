@@ -161,7 +161,7 @@
       '<tr><th scope="col">Grade and subject</th><th scope="col">' + ST + ", " + L + '</th><th scope="col">Against the nation, ' + L + '</th><th scope="col">Against ' + PRIOR + '</th><th scope="col">Against ' + PRE + '</th><th scope="col">Against the first comparable year</th></tr></thead><tbody>';
     CELLS.forEach(function (k) {
       var a = q.pair(k, "ST", "mn", L), b = q.pair(k, "NP", "mn", L), by = q.baseYear(k);
-      s += '<tr><th scope="row"><a href="state-leaders.html?cell=' + k + '#standing">' + CELL[k].label + "</a></th>" +
+      s += '<tr><th scope="row"><a href="state-leaders.html#standing" data-setcell="' + k + '">' + CELL[k].label + "</a></th>" +
         '<td data-label="' + ST + ", " + L + '"><span class="score">' + f.r0(a[0]) + "<small>nation " + f.r0(b[0]) + "</small></span></td>" +
         cmpCell(q.vsNation(k), "Against the nation", "r1") + cmpCell(q.vsYear(k, PRIOR), "Against " + PRIOR, "r2first") + cmpCell(q.vsYear(k, PRE), "Against " + PRE, "") + cmpCell(vsBase(k), "Against " + by, "", " since " + by) + "</tr>";
     });
