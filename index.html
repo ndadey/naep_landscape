@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The NAEP Output Landscape — Next Gen NAEP Design Sprint</title>
+<meta name="description" content="What people use NAEP for, how far today&rsquo;s outputs carry them, where NAEP stops, and who has built there.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -11,15 +12,19 @@
   :root{
     --paper:#F5F6F8;
     --card:#FFFFFF;
+    --wash:#FAFBFC;
     --ink:#16213A;
     --slate:#566180;
-    --faint:#8A93A8;
+    --faint:#5F6982;          /* was #8A93A8: 2.9:1 on paper, now 5.1:1 */
     --line:#E4E8EF;
     --line-strong:#CFD6E2;
     --blue:#2E5EAA;
     --blue-deep:#1B2A4A;
-    --gold:#DBA02B;
     --blue-tint:#DCE6F4;
+    --blue-wash:#EEF2F8;
+    --gold:#DBA02B;           /* decoration only: 2.1:1 on paper */
+    --gold-ink:#8A5D00;       /* gold for text: 5.3:1 on paper */
+    --gold-wash:#FDF8EC;
     /* persona accents */
     --c-policy:#B4451F;
     --c-state:#2E5EAA;
@@ -34,7 +39,9 @@
   }
 
   *{box-sizing:border-box;}
-  html{-webkit-text-size-adjust:100%;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:20px;}
+  html.js{scroll-padding-top:74px;}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
   body{
     margin:0;
     background:var(--paper);
@@ -46,20 +53,61 @@
   }
   .wrap{max-width:1080px;margin:0 auto;padding:0 28px 96px;}
 
-  a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(46,94,170,.28);}
+  a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(46,94,170,.35);}
   a:hover{border-bottom-color:var(--blue);}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px;}
+  [hidden]{display:none !important;}
+  q{quotes:"\201C" "\201D";color:var(--ink);}
+
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  .skip{
+    position:absolute;left:-999px;top:8px;z-index:50;
+    background:var(--ink);color:#fff;padding:8px 12px;border-radius:3px;border:0;
+  }
+  .skip:focus{left:8px;}
 
   .eyebrow{
     font-family:var(--mono);
-    font-size:11.5px;
-    letter-spacing:.13em;
+    font-size:12px;
+    letter-spacing:.12em;
     text-transform:uppercase;
     color:var(--faint);
     margin:0;
   }
 
+  /* ---------- Audience bar (needs script) ---------- */
+  .bar{display:none;}
+  .js .bar{
+    display:block;position:sticky;top:0;z-index:20;
+    background:rgba(245,246,248,.95);
+    border-bottom:1px solid var(--line);
+  }
+  .bar-in{
+    max-width:1080px;margin:0 auto;padding:9px 28px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .bar-label{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--faint);flex:none;
+  }
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:3px;min-width:0;scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip-btn{
+    display:inline-flex;align-items:center;gap:7px;flex:none;
+    font:500 12.5px/1 var(--sans);color:var(--ink);
+    background:var(--card);border:1px solid var(--line-strong);border-radius:999px;
+    padding:7px 12px;cursor:pointer;white-space:nowrap;
+  }
+  .chip-btn:hover{border-color:var(--blue);}
+  .chip-btn .num,.chip-btn .n{font:400 11px/1 var(--mono);color:var(--faint);}
+  .chip-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .chip-btn[aria-pressed="true"] .num,.chip-btn[aria-pressed="true"] .n{color:#C9D3E6;}
+
   /* ---------- Masthead ---------- */
-  .masthead{padding:64px 0 30px;}
+  .masthead{padding:46px 0 26px;}
   .masthead .star{color:var(--gold);font-size:13px;}
   .masthead h1{
     font-family:var(--serif);
@@ -70,26 +118,51 @@
     margin:14px 0 0;
     max-width:13ch;
   }
+  .masthead .deck{
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(19px,2.6vw,24px);line-height:1.25;
+    color:var(--blue-deep);max-width:34ch;margin:16px 0 0;
+  }
   .masthead .lede{
     font-size:17px;
     color:var(--slate);
-    max-width:62ch;
-    margin:20px 0 0;
+    max-width:66ch;
+    margin:16px 0 0;
   }
   .meta-row{
     display:flex;flex-wrap:wrap;gap:8px 22px;
     margin-top:26px;padding-top:18px;
     border-top:1px solid var(--line);
-    font-family:var(--mono);font-size:11.5px;color:var(--faint);
-    letter-spacing:.04em;
+    font-family:var(--mono);font-size:12px;color:var(--faint);
+    letter-spacing:.03em;
   }
   .meta-row b{color:var(--slate);font-weight:500;}
+
+  /* ---------- What changed ---------- */
+  .changes{
+    background:var(--card);border:1px solid var(--line);
+    border-left:3px solid var(--gold);border-radius:3px;
+    padding:15px 18px 16px;
+  }
+  .changes h2{
+    font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+    color:var(--gold-ink);margin:0 0 11px;
+  }
+  .changes ul{
+    list-style:none;margin:0;padding:0;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 30px;
+    font-size:13.5px;color:var(--slate);line-height:1.45;
+  }
+  .changes li b{
+    font:500 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ink);margin-right:8px;
+  }
 
   /* ---------- Section scaffolding ---------- */
   .section{margin-top:64px;}
   .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;}
   .section-num{
-    font-family:var(--mono);font-size:12px;color:var(--gold);
+    font-family:var(--mono);font-size:12px;color:var(--gold-ink);
     letter-spacing:.1em;padding-top:6px;flex:none;
   }
   .section-head h2{
@@ -97,9 +170,172 @@
     font-size:clamp(22px,3.4vw,30px);line-height:1.1;
     letter-spacing:-.01em;margin:0;
   }
-  .section-head p{margin:6px 0 0;color:var(--slate);font-size:14.5px;max-width:60ch;}
+  .section-head p{margin:6px 0 0;color:var(--slate);font-size:14.5px;max-width:68ch;}
+  .fine{font-size:12.5px;color:var(--faint);margin:10px 0 0;max-width:92ch;}
+  .sub-h{
+    font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.15;
+    letter-spacing:-.01em;margin:44px 0 0;
+  }
 
-  /* ---------- Figure 1 : landscape map ---------- */
+  /* ---------- Status marks ---------- */
+  .status{
+    display:inline-flex;align-items:center;gap:7px;
+    font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+    color:var(--slate);white-space:nowrap;
+  }
+  .mark{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;}
+  .mark.answered{background:var(--blue);}
+  .mark.work{background:linear-gradient(90deg,var(--blue) 0 50%,#fff 50% 100%);box-shadow:inset 0 0 0 1.5px var(--blue);}
+  .mark.stop{border-radius:2px;background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--ink);}
+
+  /* ---------- Figure 1 : use map ---------- */
+  .usemap{width:100%;border-collapse:separate;border-spacing:0 10px;table-layout:fixed;margin-top:-10px;}
+  .usemap col.c-use{width:186px;}
+  .usemap thead th{text-align:left;vertical-align:top;padding:0 5px 2px;font-weight:400;}
+  .usemap thead th .status{color:var(--ink);font-size:12px;}
+  .usemap thead th small{
+    display:block;margin-top:6px;font:400 12.5px/1.35 var(--sans);color:var(--slate);
+    max-width:30ch;
+  }
+  .usemap tbody th,.usemap tfoot th{
+    text-align:left;vertical-align:top;font-weight:400;
+    padding:9px 12px 9px 13px;border-left:4px solid var(--line-strong);
+  }
+  .usemap tbody tr.is-core th{border-left-color:var(--gold);}
+  .use-tag{
+    display:block;font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--faint);
+  }
+  .is-core .use-tag{color:var(--gold-ink);}
+  .use-name{display:block;font:500 17px/1.15 var(--serif);letter-spacing:-.005em;color:var(--ink);margin-top:4px;}
+  .use-ask{display:block;font:400 12.5px/1.35 var(--sans);color:var(--slate);margin-top:5px;}
+  .usemap td{vertical-align:top;padding:0 5px;}
+  .usemap td ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;}
+  a.qchip{
+    display:block;padding:8px 11px 7px;
+    border:1px solid var(--line-strong);border-radius:3px;
+    background:var(--card);color:var(--ink);
+    font-size:13.5px;line-height:1.35;
+    transition:opacity .15s;
+  }
+  a.qchip:hover{border-color:var(--blue);}
+  .qchip-q{display:block;}
+  .qchip-auds{display:block;margin-top:5px;font:400 11px/1 var(--mono);letter-spacing:.04em;color:var(--faint);}
+  a.qchip.is-work{background:var(--blue-wash);border-color:#CBD8EC;}
+  a.qchip.is-stop{background:var(--ink);border-color:var(--ink);color:#fff;}
+  a.qchip.is-stop .qchip-auds{color:#AEB9CF;}
+  a.qchip.is-stop:hover{border-color:var(--gold);}
+  a.qchip.is-stop:focus-visible{outline-color:var(--gold-ink);}
+  a.qchip.is-off{opacity:.24;}
+  .usemap .none{display:block;padding:9px 11px;color:var(--faint);font:400 12px var(--mono);}
+  .usemap tfoot .ask{
+    margin:0;padding:11px 11px 0;border-top:2px solid var(--ink);
+    font-size:13px;line-height:1.45;color:var(--slate);
+  }
+  .usemap tfoot .ask b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px;}
+
+  /* ---------- Question detail list ---------- */
+  .q-tools{display:none;}
+  .js .q-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 0;}
+  .q-tools .spacer{flex:1;}
+  .q-count{font:400 12px var(--mono);color:var(--faint);}
+  .link-btn{
+    font:500 12.5px var(--sans);color:var(--blue);background:none;cursor:pointer;
+    border:0;border-bottom:1px solid rgba(46,94,170,.35);padding:0 0 1px;
+  }
+  .link-btn:hover{border-bottom-color:var(--blue);}
+
+  .q-group{margin-top:26px;}
+  .q-group-head{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;
+    padding:0 0 10px;border-bottom:2px solid var(--ink);
+  }
+  .q-group.is-core .q-group-head{border-bottom-color:var(--gold);}
+  .lane-tag{
+    font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+  }
+  .q-group.is-core .lane-tag{color:var(--gold-ink);}
+  .q-group-head h3{
+    font-family:var(--serif);font-weight:500;font-size:20px;
+    margin:0;line-height:1.1;letter-spacing:-.01em;
+  }
+  .lane-ask{font-size:13.5px;color:var(--slate);}
+
+  details.q{background:var(--card);border:1px solid var(--line);border-top:none;}
+  details.q summary{
+    list-style:none;cursor:pointer;
+    display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:14px;align-items:center;
+    padding:12px 14px;
+  }
+  details.q summary::-webkit-details-marker{display:none;}
+  details.q summary:hover{background:var(--wash);}
+  .q-text{font-weight:500;font-size:14.5px;line-height:1.35;}
+  .caret{
+    width:8px;height:8px;border-right:1.5px solid var(--slate);border-bottom:1.5px solid var(--slate);
+    transform:rotate(45deg);margin-top:-4px;justify-self:center;
+  }
+  details.q[open] .caret{transform:rotate(-135deg);margin-top:4px;}
+  details.q[open] summary{background:var(--wash);border-bottom:1px solid var(--line);}
+  details.q.is-target{box-shadow:inset 3px 0 0 var(--gold);}
+  .q-body{padding:15px 14px 15px;font-size:13.5px;line-height:1.5;color:var(--slate);}
+  .q-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 26px;}
+  .q-cols > div{max-width:72ch;}
+  .q-body h4,.stop-card h4{
+    font:500 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+    color:var(--faint);margin:0 0 7px;
+  }
+  .q-body p{margin:0;}
+  .q-asked{
+    margin-top:14px !important;padding-top:11px;border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--slate);
+  }
+  .q-asked span{
+    font:500 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-right:6px;
+  }
+  .q-empty{margin:22px 0 0;color:var(--slate);font-size:14px;}
+
+  /* ---------- Figure 2 : where NAEP stops ---------- */
+  .stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .stop-card{
+    background:var(--card);border:1px solid var(--line);border-top:3px solid var(--ink);
+    border-radius:3px;padding:18px 18px 17px;font-size:13.5px;color:var(--slate);
+  }
+  .stop-card p{margin:0;}
+  .stop-n{font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);}
+  .stop-card h3{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.12;letter-spacing:-.01em;color:var(--ink);margin:7px 0 3px;}
+  .stop-card .stop-sub{color:var(--slate);font-size:14px;}
+  .stop-card blockquote{
+    margin:14px 0 0;padding:11px 14px 11px;background:var(--wash);
+    border-left:3px solid var(--gold);
+  }
+  .stop-card blockquote p{font-family:var(--serif);font-size:16px;line-height:1.35;color:var(--ink);}
+  .stop-card blockquote footer{margin:7px 0 0;padding:0;border:0;font:400 11.5px/1.4 var(--mono);color:var(--faint);letter-spacing:.01em;}
+  .stop-card .stop-fact{margin-top:10px;}
+  .stop-card h4{margin:16px 0 7px;}
+  .stop-qs{list-style:none;margin:0;padding:0;}
+  .stop-qs li{padding:3px 0;line-height:1.4;}
+  .stop-qs a{color:var(--ink);border-bottom-color:rgba(22,33,58,.22);}
+  .stop-qs a:hover{color:var(--blue);border-bottom-color:var(--blue);}
+  .stop-qs .mark{margin-right:8px;vertical-align:-1px;}
+  .stop-ask{
+    margin-top:16px !important;padding-top:13px;border-top:1px dashed var(--line-strong);
+    color:var(--ink);font-size:14px;line-height:1.45;
+  }
+  .stop-ask-label{
+    display:block;font:500 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+    color:var(--gold-ink);margin-bottom:6px;
+  }
+
+  /* ---------- The June inventory ---------- */
+  .divider{margin-top:88px;padding-top:26px;border-top:2px solid var(--ink);}
+  .divider h2{
+    font-family:var(--serif);font-weight:500;font-size:clamp(26px,4vw,36px);
+    line-height:1.05;letter-spacing:-.012em;margin:10px 0 0;
+  }
+  .divider p:last-child{margin:10px 0 0;color:var(--slate);font-size:14.5px;max-width:68ch;}
+  .divider + .section{margin-top:44px;}
+
+  /* ---------- Figure 3 : landscape map ---------- */
   .families{
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(232px,1fr));
@@ -116,7 +352,7 @@
     font-family:var(--sans);font-weight:600;font-size:14.5px;
     margin:0 0 3px;letter-spacing:-.005em;
   }
-  .fam .role{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;}
+  .fam .role{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;}
   .fam ul{list-style:none;margin:11px 0 0;padding:0;}
   .fam li{
     font-size:13px;color:var(--slate);
@@ -128,10 +364,10 @@
     content:"";position:absolute;left:0;top:11px;
     width:5px;height:5px;border-radius:50%;background:var(--line-strong);
   }
-  .fam li a{color:var(--ink);border-bottom-color:rgba(22,33,58,.18);}
+  .fam li a{color:var(--ink);border-bottom-color:rgba(22,33,58,.22);}
   .fam li a:hover{color:var(--blue);border-bottom-color:var(--blue);}
 
-  /* ---------- Section 2 : per-audience tables ---------- */
+  /* ---------- Per-audience tables ---------- */
   .persona{margin-top:34px;scroll-margin-top:20px;}
   .persona-head{
     display:flex;align-items:flex-start;gap:14px;
@@ -140,8 +376,9 @@
   }
   .persona-tag{
     font-family:var(--mono);font-size:12px;font-weight:500;
-    color:#fff;background:var(--accent,var(--blue));
-    padding:5px 9px;border-radius:3px;flex:none;letter-spacing:.04em;
+    color:var(--ink);background:var(--card);
+    border:1px solid var(--line-strong);border-left:4px solid var(--accent,var(--blue));
+    padding:5px 8px;border-radius:3px;flex:none;letter-spacing:.04em;
     line-height:1;margin-top:3px;
   }
   .persona-head h3{
@@ -152,8 +389,8 @@
     display:block;font-family:var(--sans);font-weight:400;
     font-size:13.5px;color:var(--slate);margin-top:4px;
   }
-  .persona-head .ask::before{content:"“";color:var(--accent,var(--blue));}
-  .persona-head .ask::after{content:"”";color:var(--accent,var(--blue));}
+  .persona-head .ask::before{content:"\201C";}
+  .persona-head .ask::after{content:"\201D";}
 
   table.audience{
     width:100%;border-collapse:collapse;
@@ -163,9 +400,9 @@
   }
   table.audience th{
     text-align:left;font-family:var(--mono);font-weight:500;
-    font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+    font-size:11px;letter-spacing:.07em;text-transform:uppercase;
     color:var(--faint);padding:10px 14px;border-bottom:1px solid var(--line);
-    background:#FAFBFC;
+    background:var(--wash);
   }
   table.audience td{
     padding:11px 14px;border-bottom:1px solid var(--line);
@@ -174,14 +411,14 @@
   table.audience tr:last-child td{border-bottom:none;}
   table.audience td.name{color:var(--ink);font-weight:500;width:26%;}
   table.audience td.fmt{
-    width:16%;font-family:var(--mono);font-size:11px;color:var(--faint);
+    width:16%;font-family:var(--mono);font-size:11.5px;color:var(--faint);
     letter-spacing:.02em;
   }
   table.audience td.name a{color:var(--ink);border-bottom-color:rgba(22,33,58,.22);}
-  table.audience td.name a:hover{color:var(--accent,var(--blue));border-bottom-color:var(--accent,var(--blue));}
+  table.audience td.name a:hover{color:var(--blue);border-bottom-color:var(--blue);}
   table.audience tr:hover td{background:#FCFCFD;}
 
-  /* ---------- Figure 2 : matrix ---------- */
+  /* ---------- Figure 4 : matrix ---------- */
   .matrix-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   table.matrix{
     border-collapse:collapse;width:100%;min-width:660px;
@@ -189,29 +426,34 @@
   }
   table.matrix th,table.matrix td{border:1px solid var(--line);}
   table.matrix thead th{
-    font-family:var(--mono);font-size:10px;font-weight:500;
-    letter-spacing:.03em;color:var(--slate);text-transform:uppercase;
-    padding:12px 8px;vertical-align:bottom;text-align:center;
-    background:#FAFBFC;line-height:1.25;width:11%;
+    font-family:var(--mono);font-size:11px;font-weight:500;
+    letter-spacing:.02em;color:var(--slate);text-transform:uppercase;
+    padding:12px 6px;vertical-align:bottom;text-align:center;
+    background:var(--wash);line-height:1.25;width:11%;
   }
-  table.matrix thead th.corner{text-align:left;background:var(--card);width:22%;}
+  table.matrix thead th.corner{text-align:left;background:var(--card);width:22%;padding-left:12px;}
   table.matrix tbody th{
     text-align:left;font-family:var(--sans);font-weight:600;font-size:13px;
-    color:var(--ink);padding:11px 12px;background:#FAFBFC;
+    color:var(--ink);padding:11px 12px;background:var(--wash);
   }
   table.matrix tbody th span{
-    display:block;font-family:var(--mono);font-weight:400;font-size:10px;
+    display:block;font-family:var(--mono);font-weight:400;font-size:11px;
     color:var(--faint);letter-spacing:.03em;text-transform:uppercase;margin-top:2px;
   }
   table.matrix td{text-align:center;padding:10px 4px;}
+  table.matrix tbody tr.is-on th,table.matrix tbody tr.is-on td{background:var(--gold-wash);}
+  table.matrix .lvl{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
   .dot{display:inline-block;width:16px;height:16px;border-radius:50%;}
   .dot.full{background:var(--blue);}
-  .dot.part{background:linear-gradient(90deg,var(--blue) 0 50%,var(--blue-tint) 50% 100%);box-shadow:inset 0 0 0 1px var(--line-strong);}
-  .dot.none{width:6px;height:6px;background:var(--line-strong);}
+  .dot.part{background:linear-gradient(90deg,var(--blue) 0 50%,var(--blue-tint) 50% 100%);box-shadow:inset 0 0 0 1px var(--blue);}
+  .dot.none{width:6px;height:6px;background:#8D97AC;}
 
   .legend{
     display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0 0;
-    font-family:var(--mono);font-size:11.5px;color:var(--slate);letter-spacing:.02em;
+    font-family:var(--mono);font-size:12px;color:var(--slate);letter-spacing:.02em;
   }
   .legend span{display:inline-flex;align-items:center;gap:8px;}
 
@@ -222,49 +464,629 @@
     padding:16px 18px;margin-top:22px;font-size:13.5px;color:var(--slate);
   }
   .note b{color:var(--ink);font-weight:600;}
+  .note ol{margin:9px 0 0;padding-left:20px;color:var(--ink);font-size:14px;}
+  .note ol li{padding:2px 0 2px 4px;}
   footer{
     margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
-    font-family:var(--mono);font-size:11.5px;color:var(--faint);
-    line-height:1.7;letter-spacing:.02em;
+    font-family:var(--mono);font-size:12px;color:var(--faint);
+    line-height:1.7;letter-spacing:.01em;
   }
+  footer p{margin:0 0 12px;max-width:110ch;}
+  footer b{color:var(--slate);font-weight:500;}
   footer a{color:var(--slate);}
 
-  @media (max-width:560px){
+  /* ---------- Narrow screens ---------- */
+  @media (max-width:860px){
+    .usemap col.c-use{width:150px;}
+    .stops{grid-template-columns:1fr;}
+  }
+  @media (max-width:700px){
     .wrap{padding:0 18px 64px;}
+    .bar-in{padding:8px 0 8px 18px;}
+    .bar-label{display:none;}
+    .chips{padding-right:18px;}
+    .masthead{padding:40px 0 22px;}
+    .changes ul{grid-template-columns:1fr;}
+    .section{margin-top:52px;}
+    .section-head{flex-direction:column;gap:2px;}
+    .section-num{padding-top:0;}
+
+    /* use map: one block per use, one labelled group per column */
+    .usemap,.usemap tbody,.usemap tfoot,.usemap tr,.usemap th,.usemap td{display:block;}
+    .usemap colgroup{display:none;}
+    .usemap thead{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;}
+    .usemap{margin-top:0;}
+    .usemap tbody tr,.usemap tfoot tr{margin:0 0 26px;}
+    .usemap tbody th,.usemap tfoot th{padding:2px 0 2px 12px;}
+    .usemap td{padding:0;margin-top:12px;}
+    .usemap td::before{
+      content:attr(data-label);display:block;margin-bottom:6px;
+      font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--slate);
+    }
+    .usemap td.is-empty{display:none;}
+    .usemap tfoot .ask{padding:10px 0 0;}
+
+    details.q summary{grid-template-columns:minmax(0,1fr) 14px;gap:6px 12px;}
+    details.q summary .q-text{grid-column:1;grid-row:1;}
+    details.q summary .status{grid-column:1;grid-row:2;}
+    details.q summary .caret{grid-column:2;grid-row:1 / span 2;}
+    .q-tools .spacer{display:none;}
+    .js .q-tools{gap:10px 14px;}
+
     .families{grid-template-columns:1fr;}
-    table.audience td.fmt{display:none;}
+    table.audience td.fmt,table.audience th:nth-child(3){display:none;}
     table.audience td.name{width:42%;}
+
+    /* matrix: one card per audience, with the level written out */
+    .matrix-scroll{overflow:visible;}
+    table.matrix{min-width:0;border:none;background:none;}
+    table.matrix,table.matrix tbody,table.matrix tr,table.matrix th,table.matrix td{display:block;}
+    table.matrix thead{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;}
+    table.matrix tbody tr{background:var(--card);border:1px solid var(--line);border-radius:3px;margin-bottom:10px;}
+    table.matrix tbody th{border:none;border-bottom:1px solid var(--line);}
+    table.matrix td{
+      display:flex;align-items:center;gap:10px;text-align:left;
+      border:none;border-bottom:1px solid var(--line);padding:8px 12px;
+    }
+    table.matrix td:last-child{border-bottom:none;}
+    table.matrix td::before{content:attr(data-label);flex:1;font-size:13px;color:var(--slate);}
+    table.matrix td .dot{flex:none;order:3;}
+    table.matrix td .dot.none{margin:0 5px;}
+    table.matrix .lvl{
+      position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;
+      order:2;font:400 11.5px/1 var(--mono);color:var(--faint);letter-spacing:.03em;text-transform:uppercase;
+    }
+    table.matrix tbody tr.is-on{border-color:var(--gold);}
   }
 
   @media print{
+    .bar,.js .bar,.q-tools,.js .q-tools,.skip{display:none !important;}
+    html,html.js{scroll-padding-top:0;}
     body{background:#fff;font-size:11px;}
     .wrap{max-width:none;padding:0;}
-    .fam,.note,table.audience,table.matrix{break-inside:avoid;}
+    .fam,.note,table.audience,table.matrix,details.q,.stop-card,.usemap tr,.changes{break-inside:avoid;}
     .persona{break-inside:avoid;}
     a{color:var(--ink);border:none;}
     .masthead{padding:0 0 16px;}
+    a.qchip.is-stop,.mark,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    a.qchip.is-off{opacity:1;}
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ===================== AUDIENCE FILTER (drives the whole page) ===================== -->
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <span class="bar-label" id="aud-label">View as</span>
+    <div class="chips" role="group" aria-labelledby="aud-label">
+      <button type="button" class="chip-btn" data-set-aud="all" aria-pressed="true">All audiences</button>
+      <button type="button" class="chip-btn" data-set-aud="policy" aria-pressed="false"><span class="num" aria-hidden="true">01</span>Policymakers</button>
+      <button type="button" class="chip-btn" data-set-aud="state" aria-pressed="false"><span class="num" aria-hidden="true">02</span>State &amp; district</button>
+      <button type="button" class="chip-btn" data-set-aud="research" aria-pressed="false"><span class="num" aria-hidden="true">03</span>Researchers</button>
+      <button type="button" class="chip-btn" data-set-aud="educator" aria-pressed="false"><span class="num" aria-hidden="true">04</span>Educators</button>
+      <button type="button" class="chip-btn" data-set-aud="media" aria-pressed="false"><span class="num" aria-hidden="true">05</span>Journalists</button>
+      <button type="button" class="chip-btn" data-set-aud="public" aria-pressed="false"><span class="num" aria-hidden="true">06</span>Parents &amp; public</button>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
 
   <!-- ===================== MASTHEAD ===================== -->
   <header class="masthead">
-    <p class="eyebrow"><span class="star">★</span>&nbsp; Next Gen NAEP · Design Sprint Workshop 1 · Reference</p>
+    <p class="eyebrow"><span class="star" aria-hidden="true">★</span>&nbsp; Next Gen NAEP · Design Sprint Workshop 2 · Second iteration</p>
     <h1>The NAEP Output Landscape</h1>
-    <p class="lede">Everything NAEP publishes &mdash; report cards, data tools, released items, microdata, and special studies &mdash; mapped to the six kinds of people who actually reach for it. Built to orient the sprint conversation about how stakeholders <em>access, understand, and interact with</em> NAEP data.</p>
+    <p class="deck">What people use NAEP for, how far it carries them, and where it stops.</p>
+    <p class="lede">In June this page mapped everything NAEP publishes against the six kinds of people who reach for it. This iteration starts from why they reach for it. NAEP is used to say two things: how the nation is doing, and how a state is doing, against the nation and against its own trend. The map below shows how far today&rsquo;s outputs carry those two uses, and who has already built in the places where NAEP stops.</p>
     <div class="meta-row">
-      <span><b>Snapshot:</b> June 2026, current NAEP / Nation&rsquo;s Report Card sites</span>
-      <span><b>Sources:</b> nces.ed.gov/nationsreportcard · nationsreportcard.gov</span>
-      <span><b>Reads as:</b> 1 map → 6 audience tables → 1 usage matrix</span>
+      <span><b>Inventory:</b> June 2026 snapshot of the NAEP and Nation&rsquo;s Report Card sites</span>
+      <span><b>Use map and sources:</b> added December 16, 2026</span>
+      <span><b>Reads as:</b> <a href="#uses">2 core uses</a> → <a href="#stops">4 stops</a> → <a href="#inventory">the June inventory</a></span>
     </div>
   </header>
 
-  <!-- ===================== FIGURE 1 : LANDSCAPE MAP ===================== -->
-  <section class="section">
+  <main id="main">
+
+  <!-- ===================== WHAT CHANGED ===================== -->
+  <section class="changes" aria-labelledby="changes-h">
+    <h2 id="changes-h">Since Workshop 1</h2>
+    <ul>
+      <li><b>New</b>A map built on the two core uses of NAEP: 24 questions, each marked answered, takes work, or NAEP stops here.</li>
+      <li><b>New</b>The four places NAEP stops, in the Governing Board&rsquo;s and NCES&rsquo;s own words, and who has built there.</li>
+      <li><b>Fixed</b>Readable contrast, labels for screen readers, a phone layout, and one audience filter for the whole page.</li>
+      <li><b>Kept</b>The June inventory of outputs, as the evidence underneath.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== FIGURE 1 : USE MAP ===================== -->
+  <section class="section" id="uses">
     <div class="section-head">
       <div class="section-num">FIG 1</div>
+      <div>
+        <h2>Two core uses, and how far each one stretches</h2>
+        <p>People reach for NAEP to say how the nation is doing, and how a state is doing: against the nation, and against its own trend. NAEP answers those. The gaps open when the same questions are pushed further. Select any question for the detail.</p>
+      </div>
+    </div>
+
+    <table class="usemap">
+      <caption class="sr-only">Questions people bring to NAEP, by use and by how far NAEP carries them</caption>
+      <colgroup><col class="c-use"><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr-only">Use</span></th>
+          <th scope="col"><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><small>Published where people already look.</small></th>
+          <th scope="col"><span class="status"><span class="mark work" aria-hidden="true"></span>Takes work</span><small>In NAEP, but it needs a specialist tool, a separate study, a license or your own analysis.</small></th>
+          <th scope="col"><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><small>NAEP does not produce it.</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="is-core" data-lane="nation">
+          <th scope="row"><span class="use-tag">Core use 1</span><span class="use-name">The nation</span><span class="use-ask">&ldquo;How is the nation doing?&rdquo;</span></th>
+          <td data-label="Answered">
+            <ul>
+              <li><a class="qchip is-answered" href="#q-nation-1" data-q="q-nation-1" data-auds="policy media public"><span class="qchip-q">How is the nation doing in reading and math?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, Journalists, Parents &amp; public. </span><span aria-hidden="true">01 · 05 · 06</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-nation-2" data-q="q-nation-2" data-auds="policy research media"><span class="qchip-q">Is the nation improving over the long run?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, Researchers, Journalists. </span><span aria-hidden="true">01 · 03 · 05</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-nation-3" data-q="q-nation-3" data-auds="policy research media"><span class="qchip-q">Which student groups are gaining or losing ground?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, Researchers, Journalists. </span><span aria-hidden="true">01 · 03 · 05</span></span></a></li>
+            </ul>
+          </td>
+          <td class="is-empty" data-label="Takes work"><span class="none" aria-hidden="true">&mdash;</span><span class="sr-only">None</span></td>
+          <td data-label="NAEP stops here">
+            <ul>
+              <li><a class="qchip is-stop" href="#q-nation-4" data-q="q-nation-4" data-auds="policy media public"><span class="qchip-q">Why did the nation&rsquo;s scores change?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, Journalists, Parents &amp; public. </span><span aria-hidden="true">01 · 05 · 06</span></span></a></li>
+            </ul>
+          </td>
+        </tr>
+        <tr class="is-core" data-lane="vsnation">
+          <th scope="row"><span class="use-tag">Core use 2</span><span class="use-name">A state, against the nation</span><span class="use-ask">&ldquo;How does my state compare?&rdquo;</span></th>
+          <td data-label="Answered">
+            <ul>
+              <li><a class="qchip is-answered" href="#q-vsnation-1" data-q="q-vsnation-1" data-auds="policy state media public"><span class="qchip-q">Is my state above or below the nation?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, State &amp; district, Journalists, Parents &amp; public. </span><span aria-hidden="true">01 · 02 · 05 · 06</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-vsnation-2" data-q="q-vsnation-2" data-auds="policy state media"><span class="qchip-q">How do we compare with other states?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, State &amp; district, Journalists. </span><span aria-hidden="true">01 · 02 · 05</span></span></a></li>
+            </ul>
+          </td>
+          <td data-label="Takes work">
+            <ul>
+              <li><a class="qchip is-work" href="#q-vsnation-3" data-q="q-vsnation-3" data-auds="policy media"><span class="qchip-q">Where does my state rank?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, Journalists. </span><span aria-hidden="true">01 · 05</span></span></a></li>
+              <li><a class="qchip is-work" href="#q-vsnation-4" data-q="q-vsnation-4" data-auds="policy state"><span class="qchip-q">How do we compare with states like ours?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, State &amp; district. </span><span aria-hidden="true">01 · 02</span></span></a></li>
+              <li><a class="qchip is-work" href="#q-vsnation-5" data-q="q-vsnation-5" data-auds="policy state"><span class="qchip-q">Is our &ldquo;proficient&rdquo; as demanding as NAEP&rsquo;s?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, State &amp; district. </span><span aria-hidden="true">01 · 02</span></span></a></li>
+            </ul>
+          </td>
+          <td class="is-empty" data-label="NAEP stops here"><span class="none" aria-hidden="true">&mdash;</span><span class="sr-only">None</span></td>
+        </tr>
+        <tr class="is-core" data-lane="trend">
+          <th scope="row"><span class="use-tag">Core use 2</span><span class="use-name">A state, against its own trend</span><span class="use-ask">&ldquo;Is my state improving?&rdquo;</span></th>
+          <td data-label="Answered">
+            <ul>
+              <li><a class="qchip is-answered" href="#q-trend-1" data-q="q-trend-1" data-auds="policy state media public"><span class="qchip-q">Are our scores up or down, and since when?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, State &amp; district, Journalists, Parents &amp; public. </span><span aria-hidden="true">01 · 02 · 05 · 06</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-trend-2" data-q="q-trend-2" data-auds="state media"><span class="qchip-q">Is the change real, or within the margin of error?</span><span class="qchip-auds"><span class="sr-only">Asked by State &amp; district, Journalists. </span><span aria-hidden="true">02 · 05</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-trend-3" data-q="q-trend-3" data-auds="policy state"><span class="qchip-q">Are gaps between our student groups closing?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, State &amp; district. </span><span aria-hidden="true">01 · 02</span></span></a></li>
+            </ul>
+          </td>
+          <td class="is-empty" data-label="Takes work"><span class="none" aria-hidden="true">&mdash;</span><span class="sr-only">None</span></td>
+          <td data-label="NAEP stops here">
+            <ul>
+              <li><a class="qchip is-stop" href="#q-trend-4" data-q="q-trend-4" data-auds="policy media"><span class="qchip-q">Did our law or program cause the change?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, Journalists. </span><span aria-hidden="true">01 · 05</span></span></a></li>
+              <li><a class="qchip is-stop" href="#q-trend-5" data-q="q-trend-5" data-auds="state"><span class="qchip-q">Do our own state test trends tell the same story?</span><span class="qchip-auds"><span class="sr-only">Asked by State &amp; district. </span><span aria-hidden="true">02</span></span></a></li>
+              <li><a class="qchip is-stop" href="#q-trend-6" data-q="q-trend-6" data-auds="research"><span class="qchip-q">Did the same students grow over time?</span><span class="qchip-auds"><span class="sr-only">Asked by Researchers. </span><span aria-hidden="true">03</span></span></a></li>
+            </ul>
+          </td>
+        </tr>
+        <tr class="is-more" data-lane="below">
+          <th scope="row"><span class="use-tag">Pushed further</span><span class="use-name">Below the state</span><span class="use-ask">&ldquo;What about my district, my school, my child?&rdquo;</span></th>
+          <td class="is-empty" data-label="Answered"><span class="none" aria-hidden="true">&mdash;</span><span class="sr-only">None</span></td>
+          <td class="is-empty" data-label="Takes work"><span class="none" aria-hidden="true">&mdash;</span><span class="sr-only">None</span></td>
+          <td data-label="NAEP stops here">
+            <ul>
+              <li><a class="qchip is-stop" href="#q-below-1" data-q="q-below-1" data-auds="policy state public"><span class="qchip-q">How is my district doing?</span><span class="qchip-auds"><span class="sr-only">Asked by Policymakers, State &amp; district, Parents &amp; public. </span><span aria-hidden="true">01 · 02 · 06</span></span></a></li>
+              <li><a class="qchip is-stop" href="#q-below-2" data-q="q-below-2" data-auds="educator public"><span class="qchip-q">How are the students in my school doing?</span><span class="qchip-auds"><span class="sr-only">Asked by Educators, Parents &amp; public. </span><span aria-hidden="true">04 · 06</span></span></a></li>
+              <li><a class="qchip is-stop" href="#q-below-3" data-q="q-below-3" data-auds="public"><span class="qchip-q">How is my own child doing?</span><span class="qchip-auds"><span class="sr-only">Asked by Parents &amp; public. </span><span aria-hidden="true">06</span></span></a></li>
+            </ul>
+          </td>
+        </tr>
+        <tr class="is-more" data-lane="behind">
+          <th scope="row"><span class="use-tag">Supporting</span><span class="use-name">Behind the numbers</span><span class="use-ask">&ldquo;What is measured, and can I check it myself?&rdquo;</span></th>
+          <td data-label="Answered">
+            <ul>
+              <li><a class="qchip is-answered" href="#q-behind-1" data-q="q-behind-1" data-auds="educator public"><span class="qchip-q">What is NAEP, and what is on the test?</span><span class="qchip-auds"><span class="sr-only">Asked by Educators, Parents &amp; public. </span><span aria-hidden="true">04 · 06</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-behind-2" data-q="q-behind-2" data-auds="educator media public"><span class="qchip-q">What does &ldquo;Proficient&rdquo; mean? Is it grade level?</span><span class="qchip-auds"><span class="sr-only">Asked by Educators, Journalists, Parents &amp; public. </span><span aria-hidden="true">04 · 05 · 06</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-behind-3" data-q="q-behind-3" data-auds="educator"><span class="qchip-q">What do NAEP questions look like, and how did students answer?</span><span class="qchip-auds"><span class="sr-only">Asked by Educators. </span><span aria-hidden="true">04</span></span></a></li>
+              <li><a class="qchip is-answered" href="#q-behind-4" data-q="q-behind-4" data-auds="research media"><span class="qchip-q">Can I build my own tables and run significance tests?</span><span class="qchip-auds"><span class="sr-only">Asked by Researchers, Journalists. </span><span aria-hidden="true">03 · 05</span></span></a></li>
+            </ul>
+          </td>
+          <td data-label="Takes work">
+            <ul>
+              <li><a class="qchip is-work" href="#q-behind-5" data-q="q-behind-5" data-auds="research"><span class="qchip-q">Can I get student-level data?</span><span class="qchip-auds"><span class="sr-only">Asked by Researchers. </span><span aria-hidden="true">03</span></span></a></li>
+              <li><a class="qchip is-work" href="#q-behind-6" data-q="q-behind-6" data-auds="state educator"><span class="qchip-q">Does NAEP match what my state&rsquo;s standards ask me to teach?</span><span class="qchip-auds"><span class="sr-only">Asked by State &amp; district, Educators. </span><span aria-hidden="true">02 · 04</span></span></a></li>
+            </ul>
+          </td>
+          <td class="is-empty" data-label="NAEP stops here"><span class="none" aria-hidden="true">&mdash;</span><span class="sr-only">None</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="design-row">
+          <th scope="row"><span class="use-tag">So what</span><span class="use-name">What it asks of design</span></th>
+          <td data-label="Answered"><p class="ask"><b>Speed and plain words.</b>The two core uses are already answered. How quickly can someone get the level, the comparison, the trend, and whether each difference is real?</p></td>
+          <td data-label="Takes work"><p class="ask"><b>Do the work once.</b>The data exist, and every user rebuilds them. Which of these should NAEP assemble once, for everyone?</p></td>
+          <td data-label="NAEP stops here"><p class="ask"><b>Decide each stop.</b>Extend NAEP, hand off to others, or say plainly that NAEP stops here?</p></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p class="fine">Numbers under each question show who asks it: 01 policymakers, 02 state and district leaders, 03 researchers, 04 educators, 05 journalists, 06 parents and the public. The questions and their ratings are an interpretive starting point for the sprint, not a measurement. Add, swap or re-rate them.</p>
+
+    <h3 class="sub-h" id="questions">Every question, with where to go and where it stops</h3>
+    <div class="q-tools">
+      <span class="bar-label" id="st-label">Show</span>
+      <div class="chips" role="group" aria-labelledby="st-label">
+        <button type="button" class="chip-btn" data-set-status="all" aria-pressed="true">All <span class="n">24</span></button>
+        <button type="button" class="chip-btn" data-set-status="answered" aria-pressed="false"><span class="mark answered" aria-hidden="true"></span>Answered <span class="n">12</span></button>
+        <button type="button" class="chip-btn" data-set-status="work" aria-pressed="false"><span class="mark work" aria-hidden="true"></span>Takes work <span class="n">5</span></button>
+        <button type="button" class="chip-btn" data-set-status="stop" aria-pressed="false"><span class="mark stop" aria-hidden="true"></span>NAEP stops here <span class="n">7</span></button>
+      </div>
+      <span class="spacer"></span>
+      <span class="q-count" id="q-count" aria-live="polite">Showing 24 of 24 questions</span>
+      <button type="button" class="link-btn" id="q-toggle-all" aria-expanded="false">Expand all</button>
+    </div>
+
+    <div class="q-list">
+      <div class="q-group is-core" data-lane="nation">
+        <div class="q-group-head"><span class="lane-tag">Core use 1</span><h3>The nation</h3><span class="lane-ask">&ldquo;How is the nation doing?&rdquo;</span></div>
+        <details class="q" id="q-nation-1" data-auds="policy media public" data-status="answered">
+          <summary><span class="q-text">How is the nation doing in reading and math?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://www.nationsreportcard.gov/" target="_blank" rel="noopener">The Nation&rsquo;s Report Card</a> gives national results by subject and grade, with achievement levels.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, Journalists &amp; Media, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+        <details class="q" id="q-nation-2" data-auds="policy research media" data-status="answered">
+          <summary><span class="q-text">Is the nation improving over the long run?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>The report card shows results for every assessment year. <a href="https://nces.ed.gov/nationsreportcard/ltt/" target="_blank" rel="noopener">Long-Term Trend</a> follows ages 9, 13 and 17 across fifty years.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, Researchers &amp; Psychometricians, Journalists &amp; Media</p>
+          </div>
+        </details>
+        <details class="q" id="q-nation-3" data-auds="policy research media" data-status="answered">
+          <summary><span class="q-text">Which student groups are gaining or losing ground?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>The report card breaks results out by student group. The <a href="https://nces.ed.gov/nationsreportcard/studies/gaps/" target="_blank" rel="noopener">Achievement Gaps</a> studies and the <a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">Data Explorer</a> go deeper.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, Researchers &amp; Psychometricians, Journalists &amp; Media</p>
+          </div>
+        </details>
+        <details class="q" id="q-nation-4" data-auds="policy media public" data-status="stop">
+          <summary><span class="q-text">Why did the nation&rsquo;s scores change?</span><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>NAEP describes what changed, when, and for which groups.</p></div>
+            <div><h4>Where it stops</h4><p><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">The Governing Board</a>: <q>NAEP results alone cannot indicate either why or how progress has occurred.</q></p></div>
+            <div><h4>Who fills the gap now</h4><p>The experts quoted in coverage, and research that brings other evidence.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, Journalists &amp; Media, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+      </div>
+      <div class="q-group is-core" data-lane="vsnation">
+        <div class="q-group-head"><span class="lane-tag">Core use 2</span><h3>A state, against the nation</h3><span class="lane-ask">&ldquo;How does my state compare?&rdquo;</span></div>
+        <details class="q" id="q-vsnation-1" data-auds="policy state media public" data-status="answered">
+          <summary><span class="q-text">Is my state above or below the nation?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://www.nationsreportcard.gov/profiles/stateprofile/" target="_blank" rel="noopener">State Profiles</a> and the one-page <a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">Snapshots</a> show each state beside the nation, with significance tests.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, State &amp; District Leaders, Journalists &amp; Media, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+        <details class="q" id="q-vsnation-2" data-auds="policy state media" data-status="answered">
+          <summary><span class="q-text">How do we compare with other states?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://www.nationsreportcard.gov/profiles/stateprofile/" target="_blank" rel="noopener">State Profiles</a> show which states score higher, lower or not significantly different from yours.</p></div>
+            <div><h4>Worth knowing</h4><p>Many state-to-state differences are too small to be statistically significant.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, State &amp; District Leaders, Journalists &amp; Media</p>
+          </div>
+        </details>
+        <details class="q" id="q-vsnation-3" data-auds="policy media" data-status="work">
+          <summary><span class="q-text">Where does my state rank?</span><span class="status"><span class="mark work" aria-hidden="true"></span>Takes work</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://www.nationsreportcard.gov/profiles/stateprofile/" target="_blank" rel="noopener">State Profiles</a> show how every other state compares with yours.</p></div>
+            <div><h4>Where it stops</h4><p>NAEP reports comparisons, not an official ranking. <a href="https://nces.ed.gov/nationsreportcard/guides/" target="_blank" rel="noopener">NCES</a>: <q>Check for statistical significance before ranking state and district results.</q></p></div>
+            <div><h4>Who fills the gap now</h4><p>Rankings assembled by newsrooms and advocacy groups.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, Journalists &amp; Media</p>
+          </div>
+        </details>
+        <details class="q" id="q-vsnation-4" data-auds="policy state" data-status="work">
+          <summary><span class="q-text">How do we compare with states like ours?</span><span class="status"><span class="mark work" aria-hidden="true"></span>Takes work</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://www.nationsreportcard.gov/profiles/stateprofile/" target="_blank" rel="noopener">State Profiles</a> and the <a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">Data Explorer</a> let you choose which states to compare.</p></div>
+            <div><h4>Where it stops</h4><p>NAEP publishes scores as measured. It has no &ldquo;similar states&rdquo; view, so comparing like with like means building it yourself.</p></div>
+            <div><h4>Who fills the gap now</h4><p>The Urban Institute publishes <a href="https://www.urban.org/research/publication/states-demographically-adjusted-performance-2024-national-assessment" target="_blank" rel="noopener">demographically adjusted NAEP scores</a> for every state (2024 results, January 2025).</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, State &amp; District Leaders</p>
+          </div>
+        </details>
+        <details class="q" id="q-vsnation-5" data-auds="policy state" data-status="work">
+          <summary><span class="q-text">Is our &ldquo;proficient&rdquo; as demanding as NAEP&rsquo;s?</span><span class="status"><span class="mark work" aria-hidden="true"></span>Takes work</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>The NCES <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/" target="_blank" rel="noopener">state mapping study</a> and its <a href="https://nces.ed.gov/nationsreportcard/studies/statemappingtool/" target="_blank" rel="noopener">data tool</a> place each state&rsquo;s proficiency cut on the NAEP scale.</p></div>
+            <div><h4>Where it stops</h4><p>It is a separate study that trails the results. The official <a href="https://ies.ed.gov/nces/2026/02/mapping-state-proficiency-standards-naep-scales-results-2022-naep-reading-and-mathematics" target="_blank" rel="noopener">mapping for 2022</a> was published in February 2026. A <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/2024_preliminary_findings.aspx" target="_blank" rel="noopener">preliminary mapping of 2023&ndash;24 standards</a> is posted too, last updated in August 2026.</p></div>
+            <div><h4>Who fills the gap now</h4><p>Advocacy <a href="https://forstudentsuccess.org/latest-honesty-gap-analysis-shows-parents-continue-to-be-misled-about-student-academic-performance/" target="_blank" rel="noopener">&ldquo;honesty gap&rdquo; comparisons</a> and news coverage, which compare percent-proficient rates directly.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, State &amp; District Leaders</p>
+          </div>
+        </details>
+      </div>
+      <div class="q-group is-core" data-lane="trend">
+        <div class="q-group-head"><span class="lane-tag">Core use 2</span><h3>A state, against its own trend</h3><span class="lane-ask">&ldquo;Is my state improving?&rdquo;</span></div>
+        <details class="q" id="q-trend-1" data-auds="policy state media public" data-status="answered">
+          <summary><span class="q-text">Are our scores up or down, and since when?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">Snapshots</a> and <a href="https://www.nationsreportcard.gov/profiles/stateprofile/" target="_blank" rel="noopener">State Profiles</a> show each state&rsquo;s results across assessment years, and mark which earlier years differ significantly.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, State &amp; District Leaders, Journalists &amp; Media, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+        <details class="q" id="q-trend-2" data-auds="state media" data-status="answered">
+          <summary><span class="q-text">Is the change real, or within the margin of error?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>Report cards, <a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">Snapshots</a> and the <a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">Data Explorer</a> flag which differences are statistically significant.</p></div>
+            <div><h4>Worth knowing</h4><p>A difference that is not statistically significant is not the same as no change.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> State &amp; District Leaders, Journalists &amp; Media</p>
+          </div>
+        </details>
+        <details class="q" id="q-trend-3" data-auds="policy state" data-status="answered">
+          <summary><span class="q-text">Are gaps between our student groups closing?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">Snapshots</a> report results and score gaps for major student groups. The <a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">Data Explorer</a> goes finer, with gap and significance tests.</p></div>
+            <div><h4>Worth knowing</h4><p>Results for small groups are withheld when the sample is too small to report.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, State &amp; District Leaders</p>
+          </div>
+        </details>
+        <details class="q" id="q-trend-4" data-auds="policy media" data-status="stop">
+          <summary><span class="q-text">Did our law or program cause the change?</span><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>NAEP shows that scores moved, when, and for which groups.</p></div>
+            <div><h4>Where it stops</h4><p><a href="https://nces.ed.gov/nationsreportcard/guides/" target="_blank" rel="noopener">NCES</a>: <q>Cause-and-effect relationships cannot be claimed based on NAEP data.</q> <a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">The Governing Board</a>: <q>Educational policies and practices that concur with NAEP progress may have caused this progress or been coincidental.</q></p></div>
+            <div><h4>Who fills the gap now</h4><p>Researchers who bring other data and study designs. In practice the claim is often made anyway, in press releases and coverage.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, Journalists &amp; Media</p>
+          </div>
+        </details>
+        <details class="q" id="q-trend-5" data-auds="state" data-status="stop">
+          <summary><span class="q-text">Do our own state test trends tell the same story?</span><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>NAEP reports NAEP results only.</p></div>
+            <div><h4>Where it stops</h4><p>It does not show a state&rsquo;s own test results beside its NAEP results. <a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">The Governing Board</a>: <q>NAEP frameworks do not represent any single state or local curricula.</q></p></div>
+            <div><h4>Who fills the gap now</h4><p>Each state agency explains the two sets of results in its own way.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> State &amp; District Leaders</p>
+          </div>
+        </details>
+        <details class="q" id="q-trend-6" data-auds="research" data-status="stop">
+          <summary><span class="q-text">Did the same students grow over time?</span><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>Trend results compare successive samples of students. Links to other data happen inside NCES studies, such as <a href="https://nces.ed.gov/nationsreportcard/studies/naep_timss/" target="_blank" rel="noopener">NAEP&ndash;TIMSS</a> and the <a href="https://nces.ed.gov/nationsreportcard/hsts/" target="_blank" rel="noopener">High School Transcript Study</a>.</p></div>
+            <div><h4>Where it stops</h4><p><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">The Governing Board</a>: <q>NAEP does not produce results about the growth of individual students or groups of students over time.</q></p></div>
+            <div><h4>Who fills the gap now</h4><p>State longitudinal data systems and district assessment data.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Researchers &amp; Psychometricians</p>
+          </div>
+        </details>
+      </div>
+      <div class="q-group" data-lane="below">
+        <div class="q-group-head"><span class="lane-tag">Pushed further</span><h3>Below the state</h3><span class="lane-ask">&ldquo;What about my district, my school, my child?&rdquo;</span></div>
+        <details class="q" id="q-below-1" data-auds="policy state public" data-status="stop">
+          <summary><span class="q-text">How is my district doing?</span><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://nces.ed.gov/nationsreportcard/tuda/" target="_blank" rel="noopener">TUDA</a> reports results for 26 large urban districts (2024).</p></div>
+            <div><h4>Where it stops</h4><p>Everywhere else, NAEP has no district results.</p></div>
+            <div><h4>Who fills the gap now</h4><p>State tests and report cards. The <a href="https://educationscorecard.org/" target="_blank" rel="noopener">Education Scorecard</a> and Stanford&rsquo;s <a href="https://edopportunity.org/trends/methods" target="_blank" rel="noopener">Educational Opportunity Project</a> use each state&rsquo;s NAEP results to put district scores from different state tests on one scale.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Policymakers &amp; Advocates, State &amp; District Leaders, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+        <details class="q" id="q-below-2" data-auds="educator public" data-status="stop">
+          <summary><span class="q-text">How are the students in my school doing?</span><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>Nothing at this level.</p></div>
+            <div><h4>Where it stops</h4><p><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">The Governing Board</a>: <q>NAEP does not produce results for individual students or schools.</q></p></div>
+            <div><h4>Who fills the gap now</h4><p>State tests and the interim assessments districts already use.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Educators &amp; Curriculum Specialists, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+        <details class="q" id="q-below-3" data-auds="public" data-status="stop">
+          <summary><span class="q-text">How is my own child doing?</span><span class="status"><span class="mark stop" aria-hidden="true"></span>NAEP stops here</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>Nothing at this level.</p></div>
+            <div><h4>Where it stops</h4><p><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">The Governing Board</a>: <q>NAEP assesses the educational progress of groups of representative students, not individuals.</q> <a href="https://nces.ed.gov/nationsreportcard/guides/" target="_blank" rel="noopener">NCES</a>: <q>Individual scores are not reported.</q></p></div>
+            <div><h4>Who fills the gap now</h4><p>The state test score report, and your child&rsquo;s teacher.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Parents, Students &amp; Public</p>
+          </div>
+        </details>
+      </div>
+      <div class="q-group" data-lane="behind">
+        <div class="q-group-head"><span class="lane-tag">Supporting</span><h3>Behind the numbers</h3><span class="lane-ask">&ldquo;What is measured, and can I check it myself?&rdquo;</span></div>
+        <details class="q" id="q-behind-1" data-auds="educator public" data-status="answered">
+          <summary><span class="q-text">What is NAEP, and what is on the test?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://nces.ed.gov/nationsreportcard/parents/" target="_blank" rel="noopener">What You Need to Know</a> explains NAEP in plain language. <a href="https://nces.ed.gov/nationsreportcard/students/" target="_blank" rel="noopener">What&rsquo;s on the Test</a> and <a href="https://www.nationsreportcard.gov/takenaepnow/home" target="_blank" rel="noopener">Take NAEP Now</a> show real questions.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Educators &amp; Curriculum Specialists, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+        <details class="q" id="q-behind-2" data-auds="educator media public" data-status="answered">
+          <summary><span class="q-text">What does &ldquo;Proficient&rdquo; mean? Is it grade level?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx#achieve" target="_blank" rel="noopener">Achievement-level descriptions</a> say what each level means by subject and grade. <a href="https://nces.ed.gov/nationsreportcard/guides/" target="_blank" rel="noopener">NCES</a>: <q>NAEP Proficient does not represent grade level proficiency.</q></p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Educators &amp; Curriculum Specialists, Journalists &amp; Media, Parents, Students &amp; Public</p>
+          </div>
+        </details>
+        <details class="q" id="q-behind-3" data-auds="educator" data-status="answered">
+          <summary><span class="q-text">What do NAEP questions look like, and how did students answer?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>The <a href="https://www.nationsreportcard.gov/nqt/" target="_blank" rel="noopener">Questions Tool</a> has 3,000+ released items with student responses and scoring. <a href="https://www.nationsreportcard.gov/itemmaps/" target="_blank" rel="noopener">Item Maps</a> show what students at each level can do, item by item.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Educators &amp; Curriculum Specialists</p>
+          </div>
+        </details>
+        <details class="q" id="q-behind-4" data-auds="research media" data-status="answered">
+          <summary><span class="q-text">Can I build my own tables and run significance tests?</span><span class="status"><span class="mark answered" aria-hidden="true"></span>Answered</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>The <a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">NAEP Data Explorer</a> runs cross-tabs, significance, gap and regression analyses. The <a href="https://www.nationsreportcard.gov/api_documentation.aspx" target="_blank" rel="noopener">Data Service API</a> gives programmatic access to published results.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Researchers &amp; Psychometricians, Journalists &amp; Media</p>
+          </div>
+        </details>
+        <details class="q" id="q-behind-5" data-auds="research" data-status="work">
+          <summary><span class="q-text">Can I get student-level data?</span><span class="status"><span class="mark work" aria-hidden="true"></span>Takes work</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p><a href="https://nces.ed.gov/nationsreportcard/researchcenter/variablesrudata.aspx" target="_blank" rel="noopener">Restricted-use datasets</a> hold student-level records for secondary analysis.</p></div>
+            <div><h4>Where it stops</h4><p>Access requires a federal restricted-use data license.</p></div>
+            <div><h4>Who fills the gap now</h4><p>Analysts without a license work from the Data Explorer and the API.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> Researchers &amp; Psychometricians</p>
+          </div>
+        </details>
+        <details class="q" id="q-behind-6" data-auds="state educator" data-status="work">
+          <summary><span class="q-text">Does NAEP match what my state&rsquo;s standards ask me to teach?</span><span class="status"><span class="mark work" aria-hidden="true"></span>Takes work</span><span class="caret" aria-hidden="true"></span></summary>
+          <div class="q-body">
+            <div class="q-cols">
+            <div><h4>Where NAEP takes you</h4><p>The <a href="https://nces.ed.gov/nationsreportcard/frameworkhow.aspx" target="_blank" rel="noopener">Assessment Frameworks</a> set out what each NAEP assessment covers.</p></div>
+            <div><h4>Where it stops</h4><p><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">The Governing Board</a>: <q>NAEP frameworks do not represent any single state or local curricula.</q> A crosswalk to your state&rsquo;s standards is your own analysis.</p></div>
+            <div><h4>Who fills the gap now</h4><p>Alignment studies, where a state or research group has commissioned one.</p></div>
+            </div>
+            <p class="q-asked"><span>Asked by</span> State &amp; District Leaders, Educators &amp; Curriculum Specialists</p>
+          </div>
+        </details>
+      </div>
+      <p class="q-empty" id="q-empty" hidden>No questions match this combination. Clear one of the filters.</p>
+    </div>
+  </section>
+
+  <!-- ===================== FIGURE 2 : WHERE NAEP STOPS ===================== -->
+  <section class="section" id="stops">
+    <div class="section-head">
+      <div class="section-num">FIG 2</div>
+      <div>
+        <h2>The four places NAEP stops</h2>
+        <p>All seven questions marked &ldquo;NAEP stops here&rdquo;, and four of the five that take work, fall in one of four places. A stop is a boundary, not a defect: most are deliberate parts of NAEP&rsquo;s design. Each is also a place where others have already built, which is the clearest evidence of demand.</p>
+      </div>
+    </div>
+
+    <div class="stops">
+      <article class="stop-card" id="stop-1">
+        <p class="stop-n">Stop 1</p>
+        <h3>Below the state line</h3>
+        <p class="stop-sub">My district, my school, my child.</p>
+        <blockquote><p>&ldquo;NAEP does not produce results for individual students or schools.&rdquo;</p><footer><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">Governing Board</a>, <i>The Intended Meaning of NAEP Results</i>, 2020</footer></blockquote>
+        <p class="stop-fact">District results exist for 26 urban districts (<a href="https://nces.ed.gov/nationsreportcard/tuda/" target="_blank" rel="noopener">TUDA</a>, 2024) and nowhere else.</p>
+        <h4>Questions that land here</h4>
+        <ul class="stop-qs">
+          <li><a href="#q-below-1" data-q="q-below-1"><span class="mark stop" aria-hidden="true"></span><span class="sr-only">NAEP stops here: </span>How is my district doing?</a></li>
+          <li><a href="#q-below-2" data-q="q-below-2"><span class="mark stop" aria-hidden="true"></span><span class="sr-only">NAEP stops here: </span>How are the students in my school doing?</a></li>
+          <li><a href="#q-below-3" data-q="q-below-3"><span class="mark stop" aria-hidden="true"></span><span class="sr-only">NAEP stops here: </span>How is my own child doing?</a></li>
+        </ul>
+        <h4>Who has built there</h4>
+        <p>State tests and report cards. The <a href="https://educationscorecard.org/" target="_blank" rel="noopener">Education Scorecard</a> and Stanford&rsquo;s <a href="https://edopportunity.org/trends/methods" target="_blank" rel="noopener">Educational Opportunity Project</a>, which use NAEP to compare districts across states.</p>
+        <p class="stop-ask"><span class="stop-ask-label">A question for the sprint</span>Should a next-generation NAEP help states and districts set their own results beside NAEP&rsquo;s, and what would keep that honest?</p>
+      </article>
+      <article class="stop-card" id="stop-2">
+        <p class="stop-n">Stop 2</p>
+        <h3>Why it changed</h3>
+        <p class="stop-sub">Cause, effect and growth.</p>
+        <blockquote><p>&ldquo;NAEP results alone cannot indicate either why or how progress has occurred.&rdquo;</p><footer><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">Governing Board</a>, <i>The Intended Meaning of NAEP Results</i>, 2020</footer></blockquote>
+        <h4>Questions that land here</h4>
+        <ul class="stop-qs">
+          <li><a href="#q-nation-4" data-q="q-nation-4"><span class="mark stop" aria-hidden="true"></span><span class="sr-only">NAEP stops here: </span>Why did the nation&rsquo;s scores change?</a></li>
+          <li><a href="#q-trend-4" data-q="q-trend-4"><span class="mark stop" aria-hidden="true"></span><span class="sr-only">NAEP stops here: </span>Did our law or program cause the change?</a></li>
+          <li><a href="#q-trend-6" data-q="q-trend-6"><span class="mark stop" aria-hidden="true"></span><span class="sr-only">NAEP stops here: </span>Did the same students grow over time?</a></li>
+        </ul>
+        <h4>Who has built there</h4>
+        <p>Research that brings other data and study designs. Credit and blame assigned in press releases and coverage.</p>
+        <p class="stop-ask"><span class="stop-ask-label">A question for the sprint</span>When someone asks why, should the experience decline, point to other evidence, or show what would have to be true for the claim to hold?</p>
+      </article>
+      <article class="stop-card" id="stop-3">
+        <p class="stop-n">Stop 3</p>
+        <h3>Beside the state&rsquo;s own test</h3>
+        <p class="stop-sub">Two tests, and two meanings of proficient.</p>
+        <blockquote><p>&ldquo;NAEP frameworks do not represent any single state or local curricula.&rdquo;</p><footer><a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener">Governing Board</a>, <i>The Intended Meaning of NAEP Results</i>, 2020</footer></blockquote>
+        <h4>Questions that land here</h4>
+        <ul class="stop-qs">
+          <li><a href="#q-trend-5" data-q="q-trend-5"><span class="mark stop" aria-hidden="true"></span><span class="sr-only">NAEP stops here: </span>Do our own state test trends tell the same story?</a></li>
+          <li><a href="#q-vsnation-5" data-q="q-vsnation-5"><span class="mark work" aria-hidden="true"></span><span class="sr-only">Takes work: </span>Is our &ldquo;proficient&rdquo; as demanding as NAEP&rsquo;s?</a></li>
+          <li><a href="#q-behind-6" data-q="q-behind-6"><span class="mark work" aria-hidden="true"></span><span class="sr-only">Takes work: </span>Does NAEP match what my state&rsquo;s standards ask me to teach?</a></li>
+        </ul>
+        <h4>Who has built there</h4>
+        <p>NCES&rsquo;s own <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/" target="_blank" rel="noopener">state mapping study</a>, which trails each release. <a href="https://forstudentsuccess.org/latest-honesty-gap-analysis-shows-parents-continue-to-be-misled-about-student-academic-performance/" target="_blank" rel="noopener">&ldquo;Honesty gap&rdquo; comparisons</a>. Each state&rsquo;s own explanation.</p>
+        <p class="stop-ask"><span class="stop-ask-label">A question for the sprint</span>Should the comparison with state tests arrive with each release, inside the NAEP experience, instead of in a separate study later?</p>
+      </article>
+      <article class="stop-card" id="stop-4">
+        <p class="stop-n">Stop 4</p>
+        <h3>A fair comparison</h3>
+        <p class="stop-sub">States like mine, and where we rank.</p>
+        <blockquote><p>&ldquo;Check for statistical significance before ranking state and district results.&rdquo;</p><footer><a href="https://nces.ed.gov/nationsreportcard/guides/" target="_blank" rel="noopener">NCES</a>, <i>Understanding Results</i></footer></blockquote>
+        <h4>Questions that land here</h4>
+        <ul class="stop-qs">
+          <li><a href="#q-vsnation-4" data-q="q-vsnation-4"><span class="mark work" aria-hidden="true"></span><span class="sr-only">Takes work: </span>How do we compare with states like ours?</a></li>
+          <li><a href="#q-vsnation-3" data-q="q-vsnation-3"><span class="mark work" aria-hidden="true"></span><span class="sr-only">Takes work: </span>Where does my state rank?</a></li>
+        </ul>
+        <h4>Who has built there</h4>
+        <p>The Urban Institute&rsquo;s <a href="https://www.urban.org/research/publication/states-demographically-adjusted-performance-2024-national-assessment" target="_blank" rel="noopener">demographically adjusted scores</a>. League tables assembled by newsrooms and advocates.</p>
+        <p class="stop-ask"><span class="stop-ask-label">A question for the sprint</span>Should NAEP define a &ldquo;similar states&rdquo; comparison itself, or publish the pieces so that others can, with significance attached?</p>
+      </article>
+    </div>
+
+    <div class="note">
+      <b>Three questions to carry into the science fair.</b>
+      <ol>
+        <li>Which of these questions does the prototype answer that today&rsquo;s NAEP does not?</li>
+        <li>When a question falls outside what NAEP produces, what does the prototype do: say so, point elsewhere, or answer anyway?</li>
+        <li>Who would have to build and run it: NAEP, a state, or someone else?</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== THE JUNE INVENTORY ===================== -->
+  <div class="divider">
+    <p class="eyebrow">The evidence underneath</p>
+    <h2>The June inventory</h2>
+    <p>What NAEP publishes, as shown at Workshop 1: one map, six audience tables and one usage matrix. Product names and links are as of June 2026.</p>
+  </div>
+
+  <!-- ===================== FIGURE 3 : THE SEVEN FAMILIES (June inventory) ===================== -->
+  <section class="section" id="inventory">
+    <div class="section-head">
+      <div class="section-num">FIG 3</div>
       <div>
         <h2>The whole landscape, in seven families</h2>
         <p>NAEP&rsquo;s many products cluster into seven families. The detailed tables and the usage matrix below both use these same seven groupings.</p>
@@ -277,10 +1099,10 @@
         <h3>Headline Report Cards</h3>
         <div class="role">National results · "how are we doing"</div>
         <ul>
-          <li><a href="https://www.nationsreportcard.gov/">The Nation&rsquo;s Report Card</a> (interactive results by subject)</li>
+          <li><a href="https://www.nationsreportcard.gov/" target="_blank" rel="noopener">The Nation&rsquo;s Report Card</a> (interactive results by subject)</li>
           <li>Subjects: math, reading, science, writing, civics, U.S. history, geography, economics, TEL, arts</li>
           <li>Grades 4, 8, 12 · achievement levels &amp; trends</li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/ltt/">Long-Term Trend</a> (ages 9 / 13 / 17, 50-yr)</li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/ltt/" target="_blank" rel="noopener">Long-Term Trend</a> (ages 9 / 13 / 17, 50-yr)</li>
         </ul>
       </div>
 
@@ -288,11 +1110,11 @@
         <h3>State &amp; District Results</h3>
         <div class="role">Jurisdiction performance</div>
         <ul>
-          <li><a href="https://nces.ed.gov/nationsreportcard/state/">NAEP State Results</a></li>
-          <li><a href="https://www.nationsreportcard.gov/profiles/stateprofile/">State Profiles</a> &amp; <a href="https://www.nationsreportcard.gov/profiles/districtprofile/">District Profiles</a></li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/tuda/">Trial Urban District (TUDA) Results</a></li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/snapshots/">State / District Snapshots</a> (1-pagers)</li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/participating/private_nonpublic.aspx#performing">Private school results</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/state/" target="_blank" rel="noopener">NAEP State Results</a></li>
+          <li><a href="https://www.nationsreportcard.gov/profiles/stateprofile/" target="_blank" rel="noopener">State Profiles</a> &amp; <a href="https://www.nationsreportcard.gov/profiles/districtprofile/" target="_blank" rel="noopener">District Profiles</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/tuda/" target="_blank" rel="noopener">Trial Urban District (TUDA) Results</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">State / District Snapshots</a> (1-pagers)</li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/participating/private_nonpublic.aspx#performing" target="_blank" rel="noopener">Private school results</a></li>
         </ul>
       </div>
 
@@ -300,10 +1122,10 @@
         <h3>Data Explorer &amp; API</h3>
         <div class="role">Build-your-own tables</div>
         <ul>
-          <li><a href="https://www.nationsreportcard.gov/ndecore/">NAEP Data Explorer (NDE)</a> &mdash; custom cross-tabs, significance, gap &amp; regression analysis</li>
+          <li><a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">NAEP Data Explorer (NDE)</a> &mdash; custom cross-tabs, significance, gap &amp; regression analysis</li>
           <li>Export to Word / Excel / PDF</li>
-          <li><a href="https://www.nationsreportcard.gov/api_documentation.aspx">NAEP Data Service API</a></li>
-          <li><a href="https://www.nationsreportcard.gov/dashboards/schools_dashboard.aspx">Public/Private/Charter dashboard</a></li>
+          <li><a href="https://www.nationsreportcard.gov/api_documentation.aspx" target="_blank" rel="noopener">NAEP Data Service API</a></li>
+          <li><a href="https://www.nationsreportcard.gov/dashboards/schools_dashboard.aspx" target="_blank" rel="noopener">Public/Private/Charter dashboard</a></li>
         </ul>
       </div>
 
@@ -311,10 +1133,10 @@
         <h3>Items &amp; Frameworks</h3>
         <div class="role">What&rsquo;s tested · what scores mean</div>
         <ul>
-          <li><a href="https://www.nationsreportcard.gov/nqt/">NAEP Questions Tool</a> &mdash; 3,000+ released items, student responses, % correct</li>
-          <li><a href="https://www.nationsreportcard.gov/itemmaps/">Item Maps</a> &amp; <a href="https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx#achieve">Achievement-Level Descriptions</a></li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/frameworkhow.aspx">Assessment Frameworks</a></li>
-          <li><a href="https://www.nationsreportcard.gov/takenaepnow/home">Take NAEP Now</a> · <a href="https://nces.ed.gov/nationsreportcard/experience/booklets.aspx">Sample-question booklets</a></li>
+          <li><a href="https://www.nationsreportcard.gov/nqt/" target="_blank" rel="noopener">NAEP Questions Tool</a> &mdash; 3,000+ released items, student responses, % correct</li>
+          <li><a href="https://www.nationsreportcard.gov/itemmaps/" target="_blank" rel="noopener">Item Maps</a> &amp; <a href="https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx#achieve" target="_blank" rel="noopener">Achievement-Level Descriptions</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/frameworkhow.aspx" target="_blank" rel="noopener">Assessment Frameworks</a></li>
+          <li><a href="https://www.nationsreportcard.gov/takenaepnow/home" target="_blank" rel="noopener">Take NAEP Now</a> · <a href="https://nces.ed.gov/nationsreportcard/experience/booklets.aspx" target="_blank" rel="noopener">Sample-question booklets</a></li>
         </ul>
       </div>
 
@@ -322,11 +1144,11 @@
         <h3>Microdata &amp; Methods</h3>
         <div class="role">For secondary analysis</div>
         <ul>
-          <li><a href="https://nces.ed.gov/nationsreportcard/researchcenter/variablesrudata.aspx">Restricted-Use Datasets</a> (student-level)</li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/researchcenter/software.aspx#edsurvey">EdSurvey</a> &amp; statistical software</li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/tdw/">Technical Documentation</a></li>
-          <li><a href="https://www.nationsreportcard.gov/process_data/">Process Data</a> (keystroke / timing)</li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/about/inclusion.aspx#inclusion_accomm_data">Inclusion / accommodation data</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/researchcenter/variablesrudata.aspx" target="_blank" rel="noopener">Restricted-Use Datasets</a> (student-level)</li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/researchcenter/software.aspx#edsurvey" target="_blank" rel="noopener">EdSurvey</a> &amp; statistical software</li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/tdw/" target="_blank" rel="noopener">Technical Documentation</a></li>
+          <li><a href="https://www.nationsreportcard.gov/process_data/" target="_blank" rel="noopener">Process Data</a> (keystroke / timing)</li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/about/inclusion.aspx#inclusion_accomm_data" target="_blank" rel="noopener">Inclusion / accommodation data</a></li>
         </ul>
       </div>
 
@@ -334,10 +1156,10 @@
         <h3>Special Studies</h3>
         <div class="role">Deep dives &amp; linking</div>
         <ul>
-          <li><a href="https://nces.ed.gov/nationsreportcard/studies/gaps/">Achievement Gaps</a> · <a href="https://nces.ed.gov/nationsreportcard/studies/orf/">Oral Reading Fluency</a></li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/">Mapping State Proficiency Standards</a> + <a href="https://nces.ed.gov/nationsreportcard/studies/statemappingtool/">tool</a></li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/studies/naep_timss/">Linking NAEP &amp; TIMSS</a></li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/hsts/">High School Transcript Study</a> · <a href="https://nces.ed.gov/nationsreportcard/nies/">Nat&rsquo;l Indian Education Study</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/studies/gaps/" target="_blank" rel="noopener">Achievement Gaps</a> · <a href="https://nces.ed.gov/nationsreportcard/studies/orf/" target="_blank" rel="noopener">Oral Reading Fluency</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/" target="_blank" rel="noopener">Mapping State Proficiency Standards</a> + <a href="https://nces.ed.gov/nationsreportcard/studies/statemappingtool/" target="_blank" rel="noopener">tool</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/studies/naep_timss/" target="_blank" rel="noopener">Linking NAEP &amp; TIMSS</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/hsts/" target="_blank" rel="noopener">High School Transcript Study</a> · <a href="https://nces.ed.gov/nationsreportcard/nies/" target="_blank" rel="noopener">Nat&rsquo;l Indian Education Study</a></li>
         </ul>
       </div>
 
@@ -345,18 +1167,18 @@
         <h3>Plain-Language &amp; News</h3>
         <div class="role">Explain &amp; communicate</div>
         <ul>
-          <li><a href="https://nces.ed.gov/nationsreportcard/pubs_newsroom/">Newsroom</a> &amp; press releases</li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/blog/">NAEP Plus Blog</a> · <a href="https://www.nationsreportcard.gov/media_video_archive.aspx">Videos</a></li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/parents/">Parent</a> &amp; <a href="https://nces.ed.gov/nationsreportcard/students/">student</a> guides</li>
-          <li><a href="https://nces.ed.gov/nationsreportcard/glossary.aspx">Glossary</a> · <a href="https://www.nationsreportcard.gov/focus_on_naep/#/">Focus on NAEP</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/pubs_newsroom/" target="_blank" rel="noopener">Newsroom</a> &amp; press releases</li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/blog/" target="_blank" rel="noopener">NAEP Plus Blog</a> · <a href="https://www.nationsreportcard.gov/media_video_archive.aspx" target="_blank" rel="noopener">Videos</a></li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/parents/" target="_blank" rel="noopener">Parent</a> &amp; <a href="https://nces.ed.gov/nationsreportcard/students/" target="_blank" rel="noopener">student</a> guides</li>
+          <li><a href="https://nces.ed.gov/nationsreportcard/glossary.aspx" target="_blank" rel="noopener">Glossary</a> · <a href="https://www.nationsreportcard.gov/focus_on_naep/#/" target="_blank" rel="noopener">Focus on NAEP</a></li>
         </ul>
       </div>
 
     </div>
   </section>
 
-  <!-- ===================== SECTION 2 : BY AUDIENCE ===================== -->
-  <section class="section">
+  <!-- ===================== TABLE : BY AUDIENCE (June inventory) ===================== -->
+  <section class="section" id="by-audience">
     <div class="section-head">
       <div class="section-num">TABLE</div>
       <div>
@@ -366,7 +1188,7 @@
     </div>
 
     <!-- 1. POLICYMAKERS -->
-    <div class="persona" style="--accent:var(--c-policy)">
+    <div class="persona" id="aud-policy" data-aud="policy" style="--accent:var(--c-policy)">
       <div class="persona-head">
         <span class="persona-tag">01</span>
         <div>
@@ -374,21 +1196,21 @@
           <span class="ask">How are students doing, and where should we focus attention and dollars?</span>
         </div>
       </div>
-      <table class="audience">
-        <thead><tr><th>Output</th><th>What it gives you</th><th>Format</th></tr></thead>
+      <table class="audience"><caption class="sr-only">Outputs for Policymakers &amp; Advocates</caption>
+        <thead><tr><th scope="col">Output</th><th scope="col">What it gives you</th><th scope="col">Format</th></tr></thead>
         <tbody>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/">The Nation&rsquo;s Report Card</a></td><td>National results by subject, grade, and year with achievement-level percentages and long-run trends.</td><td class="fmt">Interactive report</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/profiles/stateprofile/">State Profiles</a></td><td>Each state&rsquo;s standing in math, reading, writing, and science across grades 4/8/12.</td><td class="fmt">Web profile</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/">State / District Snapshots</a></td><td>One-page summaries since 2002: scores, achievement levels, and subgroup performance.</td><td class="fmt">1-page PDF</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/ltt/">Long-Term Trend</a></td><td>Fifty-year reading and math trajectory for ages 9, 13, 17 &mdash; the "are we improving" baseline.</td><td class="fmt">Report + tool</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/studies/gaps/">Achievement Gaps</a></td><td>Gaps by race/ethnicity, gender, and income, and how they shift over time.</td><td class="fmt">Special study</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/about/policy_practice.aspx">How NAEP Shapes Policy</a></td><td>Plain explainer of NAEP&rsquo;s role in legislation and accountability.</td><td class="fmt">Explainer</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/" target="_blank" rel="noopener">The Nation&rsquo;s Report Card</a></td><td>National results by subject, grade, and year with achievement-level percentages and long-run trends.</td><td class="fmt">Interactive report</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/profiles/stateprofile/" target="_blank" rel="noopener">State Profiles</a></td><td>Each state&rsquo;s standing in math, reading, writing, and science across grades 4/8/12.</td><td class="fmt">Web profile</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">State / District Snapshots</a></td><td>One-page summaries since 2002: scores, achievement levels, and subgroup performance.</td><td class="fmt">1-page PDF</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/ltt/" target="_blank" rel="noopener">Long-Term Trend</a></td><td>Fifty-year reading and math trajectory for ages 9, 13, 17 &mdash; the "are we improving" baseline.</td><td class="fmt">Report + tool</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/studies/gaps/" target="_blank" rel="noopener">Achievement Gaps</a></td><td>Gaps by race/ethnicity, gender, and income, and how they shift over time.</td><td class="fmt">Special study</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/about/policy_practice.aspx" target="_blank" rel="noopener">How NAEP Shapes Policy</a></td><td>Plain explainer of NAEP&rsquo;s role in legislation and accountability.</td><td class="fmt">Explainer</td></tr>
         </tbody>
       </table>
     </div>
 
     <!-- 2. STATE/DISTRICT -->
-    <div class="persona" style="--accent:var(--c-state)">
+    <div class="persona" id="aud-state" data-aud="state" style="--accent:var(--c-state)">
       <div class="persona-head">
         <span class="persona-tag">02</span>
         <div>
@@ -396,21 +1218,21 @@
           <span class="ask">How is my jurisdiction doing &mdash; against peers, against itself over time, and by group?</span>
         </div>
       </div>
-      <table class="audience">
-        <thead><tr><th>Output</th><th>What it gives you</th><th>Format</th></tr></thead>
+      <table class="audience"><caption class="sr-only">Outputs for State &amp; District Leaders</caption>
+        <thead><tr><th scope="col">Output</th><th scope="col">What it gives you</th><th scope="col">Format</th></tr></thead>
         <tbody>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/state/">NAEP State Results</a></td><td>Detailed state-level results and comparisons to the nation and other states.</td><td class="fmt">Results pages</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/tuda/">District (TUDA) Results &amp; Profiles</a></td><td>Performance for participating large urban districts in charts and maps, grades 4 &amp; 8.</td><td class="fmt">Web profile</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/ndecore/">NAEP Data Explorer</a></td><td>Custom cross-tabs by student group with significance, gap, and regression analysis; exports to Excel/Word/PDF.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/studies/statemappingtool/">State Mapping Data Tool</a></td><td>Places a state&rsquo;s own proficiency cut score on the NAEP scale to compare standard rigor.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/">State / District Snapshots</a></td><td>Quick one-page jurisdiction summary for board meetings and briefings.</td><td class="fmt">1-page PDF</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/frameworkhow.aspx">Assessment Frameworks</a></td><td>What each subject test measures &mdash; useful when aligning to state standards.</td><td class="fmt">Reference doc</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/state/" target="_blank" rel="noopener">NAEP State Results</a></td><td>Detailed state-level results and comparisons to the nation and other states.</td><td class="fmt">Results pages</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/tuda/" target="_blank" rel="noopener">District (TUDA) Results &amp; Profiles</a></td><td>Performance for participating large urban districts in charts and maps, grades 4 &amp; 8.</td><td class="fmt">Web profile</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">NAEP Data Explorer</a></td><td>Custom cross-tabs by student group with significance, gap, and regression analysis; exports to Excel/Word/PDF.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/studies/statemappingtool/" target="_blank" rel="noopener">State Mapping Data Tool</a></td><td>Places a state&rsquo;s own proficiency cut score on the NAEP scale to compare standard rigor.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">State / District Snapshots</a></td><td>Quick one-page jurisdiction summary for board meetings and briefings.</td><td class="fmt">1-page PDF</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/frameworkhow.aspx" target="_blank" rel="noopener">Assessment Frameworks</a></td><td>What each subject test measures &mdash; useful when aligning to state standards.</td><td class="fmt">Reference doc</td></tr>
         </tbody>
       </table>
     </div>
 
     <!-- 3. RESEARCHERS -->
-    <div class="persona" style="--accent:var(--c-research)">
+    <div class="persona" id="aud-research" data-aud="research" style="--accent:var(--c-research)">
       <div class="persona-head">
         <span class="persona-tag">03</span>
         <div>
@@ -418,22 +1240,22 @@
           <span class="ask">I need the microdata, the methods, and the freedom to run my own analysis.</span>
         </div>
       </div>
-      <table class="audience">
-        <thead><tr><th>Output</th><th>What it gives you</th><th>Format</th></tr></thead>
+      <table class="audience"><caption class="sr-only">Outputs for Researchers &amp; Psychometricians</caption>
+        <thead><tr><th scope="col">Output</th><th scope="col">What it gives you</th><th scope="col">Format</th></tr></thead>
         <tbody>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/researchcenter/variablesrudata.aspx">Restricted-Use Datasets</a></td><td>Student-level microdata for secondary analysis (requires a federal license).</td><td class="fmt">Licensed data</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/ndecore/">NAEP Data Explorer</a></td><td>Significance testing, gap analysis, and regressions without handling the raw files.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/researchcenter/software.aspx#edsurvey">EdSurvey &amp; Stat Software</a></td><td>R package and tools built for NAEP&rsquo;s complex-sample, plausible-value design.</td><td class="fmt">R / software</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/api_documentation.aspx">NAEP Data Service API</a></td><td>Programmatic access to published results data.</td><td class="fmt">API</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/tdw/">Technical Documentation</a></td><td>Sampling, scaling, weighting, and analysis procedures in full detail.</td><td class="fmt">Reference site</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/process_data/">Process Data</a></td><td>Keystroke and timing data from the digital assessment platform.</td><td class="fmt">Dataset</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/researchcenter/papers.aspx">Research Library &amp; Studies</a></td><td>Validity studies, working papers, and technical/methodological reports.</td><td class="fmt">Publications</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/researchcenter/variablesrudata.aspx" target="_blank" rel="noopener">Restricted-Use Datasets</a></td><td>Student-level microdata for secondary analysis (requires a federal license).</td><td class="fmt">Licensed data</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">NAEP Data Explorer</a></td><td>Significance testing, gap analysis, and regressions without handling the raw files.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/researchcenter/software.aspx#edsurvey" target="_blank" rel="noopener">EdSurvey &amp; Stat Software</a></td><td>R package and tools built for NAEP&rsquo;s complex-sample, plausible-value design.</td><td class="fmt">R / software</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/api_documentation.aspx" target="_blank" rel="noopener">NAEP Data Service API</a></td><td>Programmatic access to published results data.</td><td class="fmt">API</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/tdw/" target="_blank" rel="noopener">Technical Documentation</a></td><td>Sampling, scaling, weighting, and analysis procedures in full detail.</td><td class="fmt">Reference site</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/process_data/" target="_blank" rel="noopener">Process Data</a></td><td>Keystroke and timing data from the digital assessment platform.</td><td class="fmt">Dataset</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/researchcenter/papers.aspx" target="_blank" rel="noopener">Research Library &amp; Studies</a></td><td>Validity studies, working papers, and technical/methodological reports.</td><td class="fmt">Publications</td></tr>
         </tbody>
       </table>
     </div>
 
     <!-- 4. EDUCATORS -->
-    <div class="persona" style="--accent:var(--c-educator)">
+    <div class="persona" id="aud-educator" data-aud="educator" style="--accent:var(--c-educator)">
       <div class="persona-head">
         <span class="persona-tag">04</span>
         <div>
@@ -441,21 +1263,21 @@
           <span class="ask">What does NAEP actually ask, and how can I use its items and standards?</span>
         </div>
       </div>
-      <table class="audience">
-        <thead><tr><th>Output</th><th>What it gives you</th><th>Format</th></tr></thead>
+      <table class="audience"><caption class="sr-only">Outputs for Educators &amp; Curriculum Specialists</caption>
+        <thead><tr><th scope="col">Output</th><th scope="col">What it gives you</th><th scope="col">Format</th></tr></thead>
         <tbody>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/nqt/">NAEP Questions Tool</a></td><td>3,000+ released items with real student responses, scorer comments, and national % correct; build and assign quizzes.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/takenaepnow/home">Take NAEP Now</a></td><td>Give or take a released assessment with immediate feedback vs. national and state results.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/itemmaps/">Item Maps</a></td><td>Show what students at each achievement level know and can do, item by item.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx#achieve">Achievement-Level Descriptions</a></td><td>What Basic, Proficient, and Advanced mean for each subject and grade.</td><td class="fmt">Reference doc</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/frameworkhow.aspx">Assessment Frameworks</a></td><td>The content and skills each assessment covers.</td><td class="fmt">Reference doc</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/experience/survey_questionnaires.aspx">Survey Questionnaires</a></td><td>How student background and experience factors relate to performance.</td><td class="fmt">Data + reports</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/nqt/" target="_blank" rel="noopener">NAEP Questions Tool</a></td><td>3,000+ released items with real student responses, scorer comments, and national % correct; build and assign quizzes.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/takenaepnow/home" target="_blank" rel="noopener">Take NAEP Now</a></td><td>Give or take a released assessment with immediate feedback vs. national and state results.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/itemmaps/" target="_blank" rel="noopener">Item Maps</a></td><td>Show what students at each achievement level know and can do, item by item.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx#achieve" target="_blank" rel="noopener">Achievement-Level Descriptions</a></td><td>What Basic, Proficient, and Advanced mean for each subject and grade.</td><td class="fmt">Reference doc</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/frameworkhow.aspx" target="_blank" rel="noopener">Assessment Frameworks</a></td><td>The content and skills each assessment covers.</td><td class="fmt">Reference doc</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/experience/survey_questionnaires.aspx" target="_blank" rel="noopener">Survey Questionnaires</a></td><td>How student background and experience factors relate to performance.</td><td class="fmt">Data + reports</td></tr>
         </tbody>
       </table>
     </div>
 
     <!-- 5. JOURNALISTS -->
-    <div class="persona" style="--accent:var(--c-media)">
+    <div class="persona" id="aud-media" data-aud="media" style="--accent:var(--c-media)">
       <div class="persona-head">
         <span class="persona-tag">05</span>
         <div>
@@ -463,21 +1285,21 @@
           <span class="ask">Give me fast, accurate headline numbers, charts I can use, and the context.</span>
         </div>
       </div>
-      <table class="audience">
-        <thead><tr><th>Output</th><th>What it gives you</th><th>Format</th></tr></thead>
+      <table class="audience"><caption class="sr-only">Outputs for Journalists &amp; Media</caption>
+        <thead><tr><th scope="col">Output</th><th scope="col">What it gives you</th><th scope="col">Format</th></tr></thead>
         <tbody>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/">The Nation&rsquo;s Report Card</a></td><td>Headline results, achievement levels, and trends already visualized.</td><td class="fmt">Interactive report</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/pubs_newsroom/">Newsroom</a></td><td>Official release materials, fact sheets, and embargoed press briefings.</td><td class="fmt">Press materials</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/">State / District Snapshots</a></td><td>Quick, citable one-page numbers for a local angle.</td><td class="fmt">1-page PDF</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/ndecore/">NAEP Data Explorer</a></td><td>Pull a specific figure and export the chart.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/blog/">NAEP Plus Blog</a></td><td>In-depth analysis and context written by NCES staff.</td><td class="fmt">Blog</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/media_video_archive.aspx">Videos &amp; Media Archive</a></td><td>Explainer clips and broadcast-ready material.</td><td class="fmt">Video</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/" target="_blank" rel="noopener">The Nation&rsquo;s Report Card</a></td><td>Headline results, achievement levels, and trends already visualized.</td><td class="fmt">Interactive report</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/pubs_newsroom/" target="_blank" rel="noopener">Newsroom</a></td><td>Official release materials, fact sheets, and embargoed press briefings.</td><td class="fmt">Press materials</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">State / District Snapshots</a></td><td>Quick, citable one-page numbers for a local angle.</td><td class="fmt">1-page PDF</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/ndecore/" target="_blank" rel="noopener">NAEP Data Explorer</a></td><td>Pull a specific figure and export the chart.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/blog/" target="_blank" rel="noopener">NAEP Plus Blog</a></td><td>In-depth analysis and context written by NCES staff.</td><td class="fmt">Blog</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/media_video_archive.aspx" target="_blank" rel="noopener">Videos &amp; Media Archive</a></td><td>Explainer clips and broadcast-ready material.</td><td class="fmt">Video</td></tr>
         </tbody>
       </table>
     </div>
 
     <!-- 6. PARENTS/PUBLIC -->
-    <div class="persona" style="--accent:var(--c-public)">
+    <div class="persona" id="aud-public" data-aud="public" style="--accent:var(--c-public)">
       <div class="persona-head">
         <span class="persona-tag">06</span>
         <div>
@@ -485,25 +1307,25 @@
           <span class="ask">What is NAEP, and how are kids &mdash; including mine &mdash; actually doing?</span>
         </div>
       </div>
-      <table class="audience">
-        <thead><tr><th>Output</th><th>What it gives you</th><th>Format</th></tr></thead>
+      <table class="audience"><caption class="sr-only">Outputs for Parents, Students &amp; Public</caption>
+        <thead><tr><th scope="col">Output</th><th scope="col">What it gives you</th><th scope="col">Format</th></tr></thead>
         <tbody>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/parents/">What You Need to Know</a></td><td>Plain-language overview of what NAEP is and why it matters.</td><td class="fmt">Guide</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/">The Nation&rsquo;s Report Card</a></td><td>Accessible national and state results for the general public.</td><td class="fmt">Interactive report</td></tr>
-          <tr><td class="name"><a href="https://www.nationsreportcard.gov/takenaepnow/home">Take NAEP Now</a></td><td>Try an actual released NAEP assessment.</td><td class="fmt">Interactive tool</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/students/">What&rsquo;s on the Test</a></td><td>Sample questions and a student-facing intro.</td><td class="fmt">Guide + items</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/">State / District Snapshots</a></td><td>A simple one-page read on local results.</td><td class="fmt">1-page PDF</td></tr>
-          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/pdf/parents/2012469.pdf">NAEP and Your Child</a></td><td>Short printable parent guide.</td><td class="fmt">PDF</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/parents/" target="_blank" rel="noopener">What You Need to Know</a></td><td>Plain-language overview of what NAEP is and why it matters.</td><td class="fmt">Guide</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/" target="_blank" rel="noopener">The Nation&rsquo;s Report Card</a></td><td>Accessible national and state results for the general public.</td><td class="fmt">Interactive report</td></tr>
+          <tr><td class="name"><a href="https://www.nationsreportcard.gov/takenaepnow/home" target="_blank" rel="noopener">Take NAEP Now</a></td><td>Try an actual released NAEP assessment.</td><td class="fmt">Interactive tool</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/students/" target="_blank" rel="noopener">What&rsquo;s on the Test</a></td><td>Sample questions and a student-facing intro.</td><td class="fmt">Guide + items</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/snapshots/" target="_blank" rel="noopener">State / District Snapshots</a></td><td>A simple one-page read on local results.</td><td class="fmt">1-page PDF</td></tr>
+          <tr><td class="name"><a href="https://nces.ed.gov/nationsreportcard/pdf/parents/2012469.pdf" target="_blank" rel="noopener">NAEP and Your Child</a></td><td>Short printable parent guide.</td><td class="fmt">PDF</td></tr>
         </tbody>
       </table>
     </div>
 
   </section>
 
-  <!-- ===================== FIGURE 2 : MATRIX ===================== -->
-  <section class="section">
+  <!-- ===================== FIGURE 4 : WHO USES WHAT (June inventory) ===================== -->
+  <section class="section" id="matrix">
     <div class="section-head">
-      <div class="section-num">FIG 2</div>
+      <div class="section-num">FIG 4</div>
       <div>
         <h2>Who uses what</h2>
         <p>Each audience against the seven output families. The pattern is the point: headline results and jurisdiction data serve almost everyone, while microdata and methods concentrate in one corner &mdash; a useful starting map for spotting access gaps and overlaps.</p>
@@ -512,99 +1334,265 @@
 
     <div class="matrix-scroll">
       <table class="matrix">
+        <caption class="sr-only">How heavily each audience uses each output family: primary, secondary or occasional</caption>
         <thead>
           <tr>
-            <th class="corner">Audience &nbsp;✕&nbsp; Output family</th>
-            <th>Headline<br>Report Cards</th>
-            <th>State &amp;<br>District</th>
-            <th>Data Explorer<br>&amp; API</th>
-            <th>Items &amp;<br>Frameworks</th>
-            <th>Microdata<br>&amp; Methods</th>
-            <th>Special<br>Studies</th>
-            <th>Plain-Lang.<br>&amp; News</th>
+            <th class="corner" scope="col">Audience &nbsp;✕&nbsp; Output family</th>
+            <th scope="col">Headline<br>Report Cards</th>
+            <th scope="col">State &amp;<br>District</th>
+            <th scope="col">Data Explorer<br>&amp; API</th>
+            <th scope="col">Items &amp;<br>Frameworks</th>
+            <th scope="col">Microdata<br>&amp; Methods</th>
+            <th scope="col">Special<br>Studies</th>
+            <th scope="col">Plain-Lang.<br>&amp; News</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th>Policymakers &amp; Advocates<span>01</span></th>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot full"></span></td>
+          <tr data-aud="policy">
+            <th scope="row">Policymakers &amp; Advocates<span>01</span></th>
+            <td data-label="Headline Report Cards"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="State &amp; District"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="Data Explorer &amp; API"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Items &amp; Frameworks"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Microdata &amp; Methods"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Special Studies"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Plain-Language &amp; News"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
           </tr>
-          <tr>
-            <th>State &amp; District Leaders<span>02</span></th>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot part"></span></td>
+          <tr data-aud="state">
+            <th scope="row">State &amp; District Leaders<span>02</span></th>
+            <td data-label="Headline Report Cards"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="State &amp; District"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="Data Explorer &amp; API"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="Items &amp; Frameworks"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Microdata &amp; Methods"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Special Studies"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Plain-Language &amp; News"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
           </tr>
-          <tr>
-            <th>Researchers &amp; Psychometricians<span>03</span></th>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot none"></span></td>
+          <tr data-aud="research">
+            <th scope="row">Researchers &amp; Psychometricians<span>03</span></th>
+            <td data-label="Headline Report Cards"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="State &amp; District"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Data Explorer &amp; API"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="Items &amp; Frameworks"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Microdata &amp; Methods"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="Special Studies"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="Plain-Language &amp; News"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
           </tr>
-          <tr>
-            <th>Educators &amp; Curriculum<span>04</span></th>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot part"></span></td>
+          <tr data-aud="educator">
+            <th scope="row">Educators &amp; Curriculum<span>04</span></th>
+            <td data-label="Headline Report Cards"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="State &amp; District"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Data Explorer &amp; API"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Items &amp; Frameworks"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="Microdata &amp; Methods"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Special Studies"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Plain-Language &amp; News"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
           </tr>
-          <tr>
-            <th>Journalists &amp; Media<span>05</span></th>
-            <td><span class="dot full"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot full"></span></td>
+          <tr data-aud="media">
+            <th scope="row">Journalists &amp; Media<span>05</span></th>
+            <td data-label="Headline Report Cards"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
+            <td data-label="State &amp; District"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Data Explorer &amp; API"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Items &amp; Frameworks"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Microdata &amp; Methods"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Special Studies"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Plain-Language &amp; News"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
           </tr>
-          <tr>
-            <th>Parents, Students &amp; Public<span>06</span></th>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot part"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot none"></span></td>
-            <td><span class="dot full"></span></td>
+          <tr data-aud="public">
+            <th scope="row">Parents, Students &amp; Public<span>06</span></th>
+            <td data-label="Headline Report Cards"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="State &amp; District"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Data Explorer &amp; API"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Items &amp; Frameworks"><span class="dot part" aria-hidden="true"></span><span class="lvl">Secondary</span></td>
+            <td data-label="Microdata &amp; Methods"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Special Studies"><span class="dot none" aria-hidden="true"></span><span class="lvl">Occasional</span></td>
+            <td data-label="Plain-Language &amp; News"><span class="dot full" aria-hidden="true"></span><span class="lvl">Primary</span></td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <div class="legend">
-      <span><span class="dot full"></span> Primary &mdash; a main entry point</span>
-      <span><span class="dot part"></span> Secondary &mdash; used when needed</span>
-      <span><span class="dot none"></span> Occasional / rarely</span>
+      <span><span class="dot full" aria-hidden="true"></span> Primary &mdash; a main entry point</span>
+      <span><span class="dot part" aria-hidden="true"></span> Secondary &mdash; used when needed</span>
+      <span><span class="dot none" aria-hidden="true"></span> Occasional / rarely</span>
     </div>
 
     <div class="note">
-      <b>How to read this for the sprint.</b> Density falls off sharply toward the right and bottom: the products that are hardest to access (microdata, methods, special studies) reach the fewest audiences, while the same two or three headline products carry the load for everyone. Those concentration points &mdash; and the empty cells &mdash; are candidate territory for "where does access break down" and "what would a better NAEP surface to whom."
+      <b>How to read this for the sprint.</b> Density falls off sharply toward the right and bottom: the products that are hardest to access (microdata, methods, special studies) reach the fewest audiences, while the same two or three headline products carry the load for everyone. Those concentration points &mdash; and the empty cells &mdash; are candidate territory for "where does access break down" and "what would a better NAEP surface to whom." Figures 1 and 2 at the top of this page now take that step.
     </div>
   </section>
 
+  </main>
+
   <footer>
-    Snapshot compiled June 2026 from the live NAEP and Nation&rsquo;s Report Card websites; product names and groupings reflect NCES&rsquo;s current menus. Assignments of audience and usage intensity are an interpretive starting point for discussion, not an official NAEP taxonomy.<br>
-    Primary sources: <a href="https://nces.ed.gov/nationsreportcard/">nces.ed.gov/nationsreportcard</a> · <a href="https://nces.ed.gov/nationsreportcard/data/">/data</a> · <a href="https://www.nationsreportcard.gov/">nationsreportcard.gov</a>
+    <p><b>Method.</b> The inventory was compiled in June 2026 from the live NAEP and Nation&rsquo;s Report Card websites; product names and groupings reflect NCES&rsquo;s menus at that time. The two core uses, the questions, their ratings, and the audience and usage assignments are an interpretive starting point for discussion, not an official NAEP taxonomy and not a measurement. Tools built by others are listed as evidence of demand, not as endorsements.</p>
+    <p><b>Sources for the December additions</b>, checked December 16, 2026. Quotations are verbatim from the National Assessment Governing Board, <a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener"><i>The Intended Meaning of NAEP Results</i></a> (adopted March 7, 2020), and from NCES, <a href="https://nces.ed.gov/nationsreportcard/guides/" target="_blank" rel="noopener"><i>Understanding Results</i></a>. Also: NCES <a href="https://nces.ed.gov/nationsreportcard/tuda/" target="_blank" rel="noopener">TUDA</a> (26 districts in 2024); NCES state mapping, <a href="https://ies.ed.gov/nces/2026/02/mapping-state-proficiency-standards-naep-scales-results-2022-naep-reading-and-mathematics" target="_blank" rel="noopener">2022 results</a> (February 2026) and <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/2024_preliminary_findings.aspx" target="_blank" rel="noopener">preliminary 2023&ndash;24 mapping</a> (updated August 2026); Urban Institute, <a href="https://www.urban.org/research/publication/states-demographically-adjusted-performance-2024-national-assessment" target="_blank" rel="noopener">demographically adjusted NAEP scores</a> (January 2025); the <a href="https://educationscorecard.org/" target="_blank" rel="noopener">Education Scorecard</a>; the Educational Opportunity Project at Stanford, <a href="https://edopportunity.org/trends/methods" target="_blank" rel="noopener">methods</a>; Collaborative for Student Success, <a href="https://forstudentsuccess.org/latest-honesty-gap-analysis-shows-parents-continue-to-be-misled-about-student-academic-performance/" target="_blank" rel="noopener">honesty gap analysis</a> (March 2025).</p>
+    <p>Primary sources for the inventory: <a href="https://nces.ed.gov/nationsreportcard/" target="_blank" rel="noopener">nces.ed.gov/nationsreportcard</a> · <a href="https://nces.ed.gov/nationsreportcard/data/" target="_blank" rel="noopener">/data</a> · <a href="https://www.nationsreportcard.gov/" target="_blank" rel="noopener">nationsreportcard.gov</a></p>
   </footer>
 
 </div>
+<script>
+(function () {
+  'use strict';
+  var doc = document;
+  doc.documentElement.classList.add('js');
+
+  var AUDS = ['policy', 'state', 'research', 'educator', 'media', 'public'];
+  var view = { aud: 'all', status: 'all' };
+
+  function all(sel, ctx) {
+    return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel));
+  }
+  function has(el, attr, value) {
+    return (' ' + (el.getAttribute(attr) || '') + ' ').indexOf(' ' + value + ' ') > -1;
+  }
+
+  var audBtns = all('[data-set-aud]');
+  var statusBtns = all('[data-set-status]');
+  var questions = all('details.q');
+  var groups = all('.q-group');
+  var chips = all('a.qchip');
+  var personas = all('.persona[data-aud]');
+  var matrixRows = all('table.matrix tbody tr[data-aud]');
+  var countEl = doc.getElementById('q-count');
+  var emptyEl = doc.getElementById('q-empty');
+  var toggleAll = doc.getElementById('q-toggle-all');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function forAudience(el) {
+    return view.aud === 'all' || has(el, 'data-auds', view.aud);
+  }
+
+  function visibleQuestions() {
+    return questions.filter(function (q) { return !q.hidden; });
+  }
+
+  function syncToggle() {
+    if (!toggleAll) { return; }
+    var shown = visibleQuestions();
+    var allOpen = shown.length > 0 && shown.every(function (q) { return q.open; });
+    toggleAll.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    toggleAll.setAttribute('aria-expanded', String(allOpen));
+  }
+
+  function render() {
+    var shown = 0;
+    questions.forEach(function (q) {
+      var ok = forAudience(q) && (view.status === 'all' || q.getAttribute('data-status') === view.status);
+      q.hidden = !ok;
+      if (ok) { shown += 1; }
+    });
+    groups.forEach(function (g) {
+      g.hidden = !g.querySelector('details.q:not([hidden])');
+    });
+    chips.forEach(function (c) {
+      c.classList.toggle('is-off', !forAudience(c));
+    });
+    personas.forEach(function (p) {
+      p.hidden = !(view.aud === 'all' || p.getAttribute('data-aud') === view.aud);
+    });
+    matrixRows.forEach(function (r) {
+      r.classList.toggle('is-on', r.getAttribute('data-aud') === view.aud);
+    });
+    audBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set-aud') === view.aud));
+    });
+    statusBtns.forEach(function (b) {
+      var key = b.getAttribute('data-set-status');
+      b.setAttribute('aria-pressed', String(key === view.status));
+      var n = b.querySelector('.n');
+      if (n) {
+        n.textContent = questions.filter(function (q) {
+          return forAudience(q) && (key === 'all' || q.getAttribute('data-status') === key);
+        }).length;
+      }
+    });
+    if (countEl) { countEl.textContent = 'Showing ' + shown + ' of ' + questions.length + ' questions'; }
+    if (emptyEl) { emptyEl.hidden = shown > 0; }
+    syncToggle();
+  }
+
+  function setHash(name) {
+    try {
+      history.replaceState(null, '', name ? '#' + name : location.pathname + location.search);
+    } catch (e) { /* some frames refuse history changes; the view still updates */ }
+  }
+
+  function openQuestion(id, scroll) {
+    var el = doc.getElementById(id);
+    if (!el || !el.matches('details.q')) { return false; }
+    var changed = false;
+    if (view.status !== 'all' && el.getAttribute('data-status') !== view.status) { view.status = 'all'; changed = true; }
+    if (!forAudience(el)) { view.aud = 'all'; changed = true; }
+    if (changed || el.hidden) { render(); }
+    questions.forEach(function (q) { q.classList.remove('is-target'); });
+    el.classList.add('is-target');
+    el.open = true;
+    syncToggle();
+    if (scroll !== false) {
+      el.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    var summary = el.querySelector('summary');
+    if (summary) { summary.focus({ preventScroll: true }); }
+    return true;
+  }
+
+  function fromHash() {
+    var name = (location.hash || '').replace(/^#/, '');
+    if (AUDS.indexOf(name) > -1) {
+      view.aud = name;
+      render();
+      return true;
+    }
+    if (/^q-/.test(name)) { return openQuestion(name); }
+    return false;
+  }
+
+  audBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      view.aud = b.getAttribute('data-set-aud');
+      render();
+      setHash(view.aud === 'all' ? '' : view.aud);
+    });
+  });
+  statusBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      view.status = b.getAttribute('data-set-status');
+      render();
+    });
+  });
+  all('a[data-q]').forEach(function (link) {
+    link.addEventListener('click', function (ev) {
+      if (openQuestion(link.getAttribute('data-q'))) { ev.preventDefault(); }
+    });
+  });
+  if (toggleAll) {
+    toggleAll.addEventListener('click', function () {
+      var shown = visibleQuestions();
+      var allOpen = shown.length > 0 && shown.every(function (q) { return q.open; });
+      shown.forEach(function (q) { q.open = !allOpen; });
+      syncToggle();
+    });
+  }
+  questions.forEach(function (q) { q.addEventListener('toggle', syncToggle); });
+
+  /* print with every question open, then put things back */
+  var wasOpen = null;
+  window.addEventListener('beforeprint', function () {
+    wasOpen = questions.map(function (q) { return q.open; });
+    questions.forEach(function (q) { q.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    if (!wasOpen) { return; }
+    questions.forEach(function (q, i) { q.open = wasOpen[i]; });
+    wasOpen = null;
+    syncToggle();
+  });
+
+  window.addEventListener('hashchange', fromHash);
+  if (!fromHash()) { render(); }
+})();
+</script>
 </body>
 </html>
