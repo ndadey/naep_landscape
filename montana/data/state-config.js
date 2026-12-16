@@ -21,8 +21,16 @@ window.STATE_CONFIG = {
 
   site: {
     title: "Montana on NAEP",
-    publisher: "Prototype for the Next Gen NAEP design sprint",
-    banner: "Prototype for discussion. Built from public NCES and Montana OPI sources. Not an official publication of NCES, the National Assessment Governing Board or the Montana Office of Public Instruction.",
+    publisher: "Mock-up for the Next Gen NAEP design sprint",
+    /* What this site is. `status` is the label shown at the top of every page, beside the site name (which
+       stays on screen), in the footer, at the end of each page title and under every view in print.
+       `banner` follows it at the top of the page and in the footer. `statusShort` takes the place of `banner`
+       at the top of a phone screen, and follows the label in print.
+       Each page's own title, description and no-script line also say mock-up, for readers without JavaScript.
+       A site that is published for real removes `status` and `statusShort` and rewrites `banner` and those lines. */
+    status: "Mock-up",
+    statusShort: "A concept prototype for discussion, not an official NCES, NAGB or Montana OPI product.",
+    banner: "A concept prototype for discussion. Not an official publication of NCES, the National Assessment Governing Board or the Montana Office of Public Instruction. Figures come from public NCES and Montana OPI sources.",
     checked: "2026-12-16",
     /* A link back to whatever sits one level above this site. Remove it if nothing does. */
     home: { label: "All prototypes", href: "../" }

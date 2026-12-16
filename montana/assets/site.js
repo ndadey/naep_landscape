@@ -585,12 +585,19 @@
 
   function chrome() {
     var page = document.body.getAttribute("data-page") || "index";
+    /* What the site is (for example "Mock-up"). It leads the strip at the top, sits beside the site name,
+       which stays on screen, and is repeated in the footer, in the page title and under each view in print. */
+    var status = C.site.status || "";
+    var mk = status ? '<strong class="mk">' + esc(status) + "</strong>" : "";
     var head = document.getElementById("site-header");
     if (head) {
       var home = C.site.home;
-      head.innerHTML = '<div class="banner"><div class="wrap">' + (home && home.href ? '<a class="uplink" href="' + esc(home.href) + '">← ' + esc(home.label || "Up") + "</a>" : "") + esc(C.site.banner) + '</div></div>';
+      var short = C.site.statusShort;
+      head.innerHTML = '<div class="banner' + (short ? " has-short" : "") + '" role="note"><div class="wrap"><p>' + (mk ? mk + '<span class="vh-only">.</span> ' : "") +
+        '<span class="full">' + esc(C.site.banner) + "</span>" + (short ? '<span class="short">' + esc(short) + "</span>" : "") + "</p>" +
+        (home && home.href ? '<a class="uplink" href="' + esc(home.href) + '">← ' + esc(home.label || "Up") + "</a>" : "") + "</div></div>";
       var bar = document.createElement("div"); bar.className = "site-head";
-      bar.innerHTML = '<div class="wrap"><a class="brand" href="index.html">' + esc(C.site.title) + "<small>" + esc(latest(CELLS[0])) + ' results</small></a><nav class="site-nav" aria-label="Pages">' +
+      bar.innerHTML = '<div class="wrap"><a class="brand" href="index.html"><span>' + esc(C.site.title) + "</span> " + mk + " <small>" + esc(latest(CELLS[0])) + ' results</small></a><nav class="site-nav" aria-label="Pages">' +
         NX.PAGES.map(function (p) { return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : "") + ">" + p.label + "</a>"; }).join("") + "</nav></div>";
       head.parentNode.insertBefore(bar, head.nextSibling);
     }
@@ -599,11 +606,23 @@
       foot.className = "site-foot";
       foot.innerHTML = '<div class="wrap"><div class="cols"><div><h2>About these numbers</h2><p>NAEP scores, standard errors and significance tests were pulled from the NAEP Data Service on ' + day(D.pulled) +
         " (service version " + esc(D.api.serviceVersion) + ", " + D.api.calls + " calls, " + D.api.failed + " failed). “The nation” means public schools nationwide, the group NCES uses for state comparisons. Facts about " + esc(S.name) + "’s own tests and laws were checked against their sources on " + day(C.site.checked) +
-        '. <a href="methods.html">Methods and sources</a>.</p><p>' + esc(C.site.banner) + "</p></div><div><h2>Pages</h2><ul>" +
+        '. <a href="methods.html">Methods and sources</a>.</p><p>' + (status ? "<strong>" + esc(status) + ".</strong> " : "") + esc(C.site.banner) + "</p></div><div><h2>Pages</h2><ul>" +
         NX.PAGES.map(function (p) { return '<li><a href="' + p.href + '">' + p.label + "</a></li>"; }).join("") + "</ul></div></div></div>";
     }
     document.querySelectorAll("[data-fill]").forEach(function (n) { n.textContent = fill(n.getAttribute("data-fill")); });
-    if (document.title.indexOf("{") >= 0) document.title = fill(document.title);
+    /* The page title is written from the template on <body>, with the status at the end. The <title> in the
+       page itself is what a reader without JavaScript gets. */
+    var tpl = document.body.getAttribute("data-title");
+    if (tpl) document.title = fill(tpl) + (status ? " (" + status.toLowerCase() + ")" : "");
+    else if (document.title.indexOf("{") >= 0) document.title = fill(document.title);
+    if (status) {
+      /* Paper copies: one line closes every view, and browsers that support page margin boxes repeat it at the foot of every page. */
+      var line = (status + "." + (C.site.statusShort ? " " + C.site.statusShort : "")).replace(/[\r\n]+/g, " ");
+      document.querySelectorAll("section.view").forEach(function (v) { v.setAttribute("data-caveat", line); });
+      var pg = document.createElement("style");
+      pg.textContent = '@page { @bottom-center { content: "' + line.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"; font: 600 8pt/1.2 Inter, system-ui, sans-serif; color: #333; } }';
+      document.head.appendChild(pg);
+    }
   }
 
   function subnav() {
