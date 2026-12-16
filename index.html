@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The NAEP Output Landscape — Next Gen NAEP Design Sprint</title>
-<meta name="description" content="A working view of what people use NAEP for, how far today&rsquo;s outputs carry them, where NAEP stops, and who has built there.">
+<title>The NAEP Output Landscape (mock-up) — Next Gen NAEP Design Sprint</title>
+<meta name="description" content="Mock-up for discussion, not an official NCES or NAGB product. A working view of what people use NAEP for, how far today&rsquo;s outputs carry them, where NAEP stops, and who has built there.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -81,6 +81,19 @@
     margin:0;
   }
 
+  /* ---------- Mock-up notice: banner at the top, tag in the sticky bar, mark on printed pages ---------- */
+  .mockup{background:var(--gold-wash);border-top:3px solid var(--gold);border-bottom:1px solid #EAD9A6;}
+  .mockup p{max-width:1080px;margin:0 auto;padding:10px 28px;font-size:13.5px;line-height:1.5;color:var(--ink);}
+  .mockup b{
+    font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+    color:var(--gold-ink);margin-right:10px;white-space:nowrap;
+  }
+  .bar-mock{
+    flex:none;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+    color:var(--gold-ink);background:var(--gold-wash);border:1px solid #E3CC8B;border-radius:3px;padding:6px 8px;
+  }
+  .print-mark{display:none;}
+
   /* ---------- Audience bar (needs script) ---------- */
   .bar{display:none;}
   .js .bar{
@@ -90,13 +103,13 @@
   }
   .bar-in{
     max-width:1080px;margin:0 auto;padding:9px 28px;
-    display:flex;align-items:center;gap:12px;
+    display:flex;align-items:center;gap:10px;
   }
   .bar-label{
     font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
     text-transform:uppercase;color:var(--faint);flex:none;
   }
-  .chips{display:flex;gap:6px;overflow-x:auto;padding:3px;min-width:0;scrollbar-width:none;}
+  .chips{display:flex;gap:5px;overflow-x:auto;padding:3px;min-width:0;scrollbar-width:none;}
   .chips::-webkit-scrollbar{display:none;}
   .chip-btn{
     display:inline-flex;align-items:center;gap:7px;flex:none;
@@ -487,6 +500,7 @@
     .wrap{padding:0 18px 64px;}
     .bar-in{padding:8px 0 8px 18px;}
     .bar-label{display:none;}
+    .mockup p{padding:10px 18px;font-size:13px;}
     .chips{padding-right:18px;}
     .masthead{padding:40px 0 22px;}
     .changes ul{grid-template-columns:1fr;}
@@ -553,16 +567,31 @@
     .masthead{padding:0 0 16px;}
     a.qchip.is-stop,.mark,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     a.qchip.is-off{opacity:1;}
+    .mockup{background:none;border:1px solid #777;border-left-width:3px;margin-bottom:14px;}
+    .mockup p{max-width:none;padding:6px 10px;font-size:11px;}
+    .mockup b{color:var(--ink);}
+    /* a fixed element repeats on every printed page */
+    .print-mark{
+      display:block;position:fixed;left:0;right:0;top:40%;text-align:center;
+      font:500 96px/1 var(--serif);color:var(--ink);opacity:.07;
+      transform:rotate(-20deg);pointer-events:none;z-index:999;
+    }
   }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
+<!-- ===================== MOCK-UP NOTICE ===================== -->
+<div class="mockup" id="mockup-note" role="note" aria-label="Mock-up notice" data-mockup-banner>
+  <p><b>Mock-up for discussion</b>A concept prototype prepared for the Next Gen NAEP Design Sprint. It is not an official NCES or NAGB product. The quotations and links point to their original sources, and the questions and ratings are a working view.</p>
+</div>
+
 <!-- ===================== AUDIENCE FILTER (drives the whole page) ===================== -->
 <div class="bar" id="bar">
   <div class="bar-in">
-    <span class="bar-label" id="aud-label">View as</span>
+    <span class="bar-mock" aria-hidden="true">Mock-up</span>
+    <span class="sr-only" id="aud-label">View as</span>
     <div class="chips" role="group" aria-labelledby="aud-label">
       <button type="button" class="chip-btn" data-set-aud="all" aria-pressed="true">All audiences</button>
       <button type="button" class="chip-btn" data-set-aud="policy" aria-pressed="false"><span class="num" aria-hidden="true">01</span>Policymakers</button>
@@ -1430,12 +1459,14 @@
   </main>
 
   <footer>
+    <p><b>Mock-up.</b> This page is a concept prototype prepared for discussion at the Next Gen NAEP Design Sprint. It is not an official product of NCES or the National Assessment Governing Board, and it does not speak for either.</p>
     <p><b>Method.</b> The inventory was compiled in June 2026 from the live NAEP and Nation&rsquo;s Report Card websites; product names and groupings reflect NCES&rsquo;s menus at that time. The links were re-checked in December 2026, and two labels were corrected: TUDA&rsquo;s name, which changed in 2026, and the title of the parent guide. The two uses are a working view of how NAEP is used, not an established finding. They, the questions, their ratings, and the audience and usage assignments are an interpretive starting point for discussion, not an official NAEP taxonomy and not a measurement. Tools built by others are listed as signs of demand, not as endorsements.</p>
     <p><b>Sources for the December additions</b>, checked December 16, 2026. Quotations are verbatim from the National Assessment Governing Board, <a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/Intended-Meaning-of-NAEP.pdf" target="_blank" rel="noopener"><i>The Intended Meaning of NAEP Results</i></a> (adopted March 7, 2020), and from NCES, <a href="https://nces.ed.gov/nationsreportcard/guides/" target="_blank" rel="noopener"><i>Understanding Results</i></a>. Also: NCES <a href="https://nces.ed.gov/nationsreportcard/tuda/" target="_blank" rel="noopener">TUDA</a> (26 districts in 2024; renamed the Trends in Urban Districts Assessment in 2026); the Governing Board&rsquo;s <a href="https://www.nagb.gov/news-and-events/news-releases/2026/release-board-meeting-actions-051526.html" target="_blank" rel="noopener">release of May 15, 2026</a> (state results in more subjects and grades for states that opt in, and wider TUDA eligibility from 2028); NCES <a href="https://nces.ed.gov/nationsreportcard/ltt/" target="_blank" rel="noopener">Long-Term Trend</a> (2025 results for ages 9 and 13); NCES state mapping, <a href="https://ies.ed.gov/nces/2026/02/mapping-state-proficiency-standards-naep-scales-results-2022-naep-reading-and-mathematics" target="_blank" rel="noopener">2022 results</a> (February 2026) and <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/2024_preliminary_findings.aspx" target="_blank" rel="noopener">preliminary 2023&ndash;24 mapping</a> (updated August 2026); Urban Institute, <a href="https://www.urban.org/research/publication/states-demographically-adjusted-performance-2024-national-assessment" target="_blank" rel="noopener">demographically adjusted NAEP scores</a> (January 2025); the <a href="https://educationscorecard.org/" target="_blank" rel="noopener">Education Scorecard</a>; the Educational Opportunity Project at Stanford, <a href="https://edopportunity.org/trends/methods" target="_blank" rel="noopener">methods</a>; Collaborative for Student Success, <a href="https://forstudentsuccess.org/latest-honesty-gap-analysis-shows-parents-continue-to-be-misled-about-student-academic-performance/" target="_blank" rel="noopener">honesty gap analysis</a> (March 2025).</p>
     <p>Primary sources for the inventory: <a href="https://nces.ed.gov/nationsreportcard/" target="_blank" rel="noopener">nces.ed.gov/nationsreportcard</a> · <a href="https://nces.ed.gov/nationsreportcard/data/" target="_blank" rel="noopener">/data</a> · <a href="https://www.nationsreportcard.gov/" target="_blank" rel="noopener">nationsreportcard.gov</a></p>
   </footer>
 
 </div>
+<div class="print-mark" aria-hidden="true">Mock-up</div>
 <script>
 (function () {
   'use strict';
