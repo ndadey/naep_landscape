@@ -100,7 +100,8 @@
   function words(n) { return ["none", "one", "two", "three", "four", "five", "six", "seven", "eight"][n] || String(n); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function list(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
-  function fill(s) { return String(s).replace(/\{state\}/g, S.name).replace(/\{agency\}/g, S.agencyShort || S.agency).replace(/\{latest\}/g, latest(CELLS[0])); }
+  function testName() { var st = C.stateTest, t = st && st.programs && st.programs[st.current]; return (t && (t.short || t.name)) || "the state test"; }
+  function fill(s) { return String(s).replace(/\{state\}/g, S.name).replace(/\{agency\}/g, S.agencyShort || S.agency).replace(/\{test\}/g, testName()).replace(/\{latest\}/g, latest(CELLS[0])); }
   function day(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); if (!m) return iso || "";
     return ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+m[2] - 1] + " " + (+m[3]) + ", " + m[1];
@@ -207,7 +208,9 @@
   function figure(title, svg, caption, legend) {
     return '<figure class="chart">' + (title ? '<p class="chart-title">' + title + "</p>" : "") + (legend || "") + svg + (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>";
   }
-  NX.h = { seg: seg, cellSeg: cellSeg, srcs: srcs, notes: notes, usefor: usefor, table: table, figure: figure };
+  /* A hard break: what follows belongs to an earlier test and is not comparable with what came before it on the page. */
+  function brk(text) { return '<div class="brk" role="separator"><span>' + text + "</span></div>"; }
+  NX.h = { seg: seg, cellSeg: cellSeg, srcs: srcs, notes: notes, usefor: usefor, table: table, figure: figure, brk: brk };
 
   /* ================================================================= CHARTS */
 
@@ -270,8 +273,8 @@
     var rowH = 22, y0 = 22, bandH = 28;
     var yMap = y0 + bandH + 44, yAvg = yMap + myrs.length * rowH + 30, h = yAvg + 2 * rowH + 30;
     var names = ["Below NAEP Basic", "NAEP Basic", "NAEP Proficient", "NAEP Advanced"], edges = [lo].concat(cuts, [hi]);
-    var narrow = w < 560;
-    var s = '<svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + esc(CELL[ck].label + ": the NAEP scale with its achievement levels, where NCES places " + S.name + "'s proficiency standard, and the " + L + " average scores. The table below has every value.") + '">';
+    var narrow = w < 560, prog = (C.stateTest.programs[C.mapping.program] || {}).name || "State";
+    var s = '<svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + esc(CELL[ck].label + ": the NAEP scale with its achievement levels, where NCES placed the " + prog + " proficiency standard, and the " + L + " average scores. The table below has every value.") + '">';
     s += '<text class="strong" x="' + mL + '" y="12">NAEP achievement levels</text>';
     for (var i = 0; i < 4; i++) {
       var a = X(edges[i]), b = X(edges[i + 1]);
@@ -283,7 +286,7 @@
       s += '<line x1="' + X(c) + '" x2="' + X(c) + '" y1="' + (y0 + bandH) + '" y2="' + (h - 26) + '" stroke="' + COL.axis + '" stroke-dasharray="3 4"/>';
       s += '<text class="v" x="' + X(c) + '" y="' + (h - 10) + '" text-anchor="middle">' + c + "</text>";
     });
-    s += '<text class="strong" x="' + mL + '" y="' + (yMap - 14) + '">' + esc(S.name) + "’s proficiency standard, placed on the NAEP scale by NCES</text>";
+    s += '<text class="strong" x="' + mL + '" y="' + (yMap - 14) + '">' + esc(prog) + (narrow ? " standard (NCES mapping)" : " proficiency standard, placed on the NAEP scale by NCES") + "</text>";
     myrs.forEach(function (y, k) {
       var m = M[y].cells[ck]; if (!m) return;
       var cy = yMap + k * rowH + 4, cx = X(m.eq), d = 6;
@@ -488,6 +491,67 @@
     return s + "</svg>";
   };
 
+  /* --- A calendar of results: NAEP on one line, the state's own test on another.
+         Each test keeps its own line because each has its own scale. Values are labels, never positions.
+         A change of state test is drawn as a hard break, and the earlier test shows no results. --- */
+  ch.calendar = function (w, ck) {
+    var st = C.stateTest, cur = st.programs[st.current] || {}, old = st.programs[C.mapping.program] || {};
+    var sub = (st.subjects || {})[CELL[ck].subject] || {}, sw = (st.statewide || []).filter(function (r) { return r.prog === st.current && r[sub.key] != null; });
+    var reg = (st.regimes || [])[0], brk = reg ? reg.year - 0.5 : null, L = +latest(ck), nx = C.nextRelease || {};
+    var from = +cell(ck).pre, ny = trendYears(ck).filter(function (y) { return +y >= from && isP(pair(ck, "ST", "mn", y)); });
+    var pend = nx.assessmentYear && nx.assessmentYear > L ? nx.assessmentYear : null;
+    var x0 = from - 0.7, x1 = Math.max(pend || L, sw.length ? sw[sw.length - 1].y : L) + 1.2;
+    var narrow = w < 600, mL = narrow ? 12 : 222, mR = 12, X = lin(x0, x1, mL, w - mR);
+    var top = 34, c1 = top + (narrow ? 50 : 26), c2 = c1 + (narrow ? 92 : 76), bot = c2 + 34, h = bot + 28;
+    var T_ = cur.short || cur.name || "State test", cl = CELL[ck].label.toLowerCase();
+    var s = '<svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + esc("A calendar of results. NAEP has " + cl + " results for " + NX.f.list(ny) + (pend ? ", and its " + pend + " results are expected " + nx.when : "") + ". " + T_ + " has results for " + NX.f.list(sw.map(function (r) { return r.schoolYear; })) + ". " + (old.name ? old.name + " was the state test before that. Its results are not comparable and are not shown. " : "") + "The table below has every value.") + '">';
+    if (brk != null) {
+      s += '<rect x="' + X(brk) + '" y="' + (top - 8) + '" width="' + (w - mR - X(brk)) + '" height="' + (bot - top + 8) + '" fill="' + COL.band2 + '"/>';
+      s += '<text class="quiet" x="' + (w - mR - 6) + '" y="' + (top - 14) + '" text-anchor="end">Since ' + esc(T_) + " began</text>";
+    }
+    for (var yv = Math.ceil(x0); yv <= Math.floor(x1); yv++) {
+      s += '<line x1="' + X(yv) + '" x2="' + X(yv) + '" y1="' + (top - 8) + '" y2="' + bot + '" stroke="' + COL.grid + '"/>';
+      s += '<text class="v" x="' + X(yv) + '" y="' + (h - 8) + '" text-anchor="middle">' + (narrow ? "’" + String(yv).slice(2) : yv) + "</text>";
+    }
+    function lab(cy, a, b) {
+      if (narrow) return '<text class="strong" x="' + mL + '" y="' + (cy - 36) + '">' + esc(a) + '</text><text class="quiet" x="' + mL + '" y="' + (cy - 21) + '">' + esc(b) + "</text>";
+      return '<text class="strong" x="0" y="' + (cy - 2) + '">' + esc(a) + '</text><text class="quiet" x="0" y="' + (cy + 14) + '">' + esc(b) + "</text>";
+    }
+    /* NAEP line */
+    s += lab(c1, "NAEP, " + cl, "average score, NAEP scale");
+    s += '<line x1="' + X(x0) + '" x2="' + (w - mR) + '" y1="' + c1 + '" y2="' + c1 + '" stroke="' + COL.axis + '"/>';
+    ny.forEach(function (yr) {
+      var v = pair(ck, "ST", "mn", yr), cx = X(+yr);
+      s += '<g' + tipAttr("<b>NAEP " + yr + "</b><br>" + esc(S.name) + ", " + esc(cl) + '<br>Average score <span class="t">' + r0(v[0]) + "</span> (margin of error " + moe(v[1]) + ")") + '><circle cx="' + cx + '" cy="' + c1 + '" r="15" fill="transparent"/><circle cx="' + cx + '" cy="' + c1 + '" r="6.5" fill="' + COL.state + '" stroke="#fff" stroke-width="2"/>';
+      s += '<text x="' + cx + '" y="' + (c1 + 25) + '" text-anchor="middle" style="font-family:var(--mono);fill:#16213A">' + r0(v[0]) + "</text></g>";
+    });
+    if (pend) {
+      s += '<g' + tipAttr("<b>NAEP " + pend + "</b><br>" + esc(nx.note || "")) + '><circle cx="' + X(pend) + '" cy="' + c1 + '" r="15" fill="transparent"/><circle cx="' + X(pend) + '" cy="' + c1 + '" r="6" fill="#fff" stroke="' + COL.state + '" stroke-width="2.5"/>';
+      s += '<text class="quiet" x="' + X(pend) + '" y="' + (c1 + 25) + '" text-anchor="middle">' + (narrow ? "due" : "due " + esc(nx.when || "")) + "</text></g>";
+    }
+    /* state test line */
+    s += lab(c2, T_ + ", " + (sub.label || ""), st.metricShort || "percent proficient");
+    s += '<line x1="' + X(brk != null ? brk : x0) + '" x2="' + (w - mR) + '" y1="' + c2 + '" y2="' + c2 + '" stroke="' + COL.axis + '"/>';
+    if (brk != null && old.name) {
+      var bx0 = X(x0) + 2, bx1 = X(brk) - 9, t = old.name + ": earlier test, closed", t2 = old.name + ", closed";
+      s += '<g' + tipAttr("<b>" + esc(old.name) + "</b><br>" + esc(old.span || "") + "<br>" + esc(st.flags.notComparable || "")) + '><rect x="' + bx0 + '" y="' + (c2 - 12) + '" width="' + Math.max(0, bx1 - bx0) + '" height="24" rx="4" fill="#E9ECF2" stroke="' + COL.axis + '" stroke-dasharray="4 3"/>';
+      var tt = bx1 - bx0 > t.length * 6.6 ? t : bx1 - bx0 > t2.length * 6.6 ? t2 : "";
+      if (tt) s += '<text x="' + ((bx0 + bx1) / 2) + '" y="' + (c2 + 4) + '" text-anchor="middle">' + esc(tt) + "</text>";
+      s += "</g>";
+      s += '<line x1="' + X(brk) + '" x2="' + X(brk) + '" y1="' + (c2 - 26) + '" y2="' + (c2 + 26) + '" stroke="' + COL.ink + '" stroke-width="3" stroke-linecap="round"/>';
+      s += '<text class="strong" x="' + (narrow ? X(brk) + 6 : X(brk)) + '" y="' + (c2 - 33) + '" text-anchor="' + (narrow ? "start" : "middle") + '">Test changed</text>';
+    }
+    sw.forEach(function (r, i) {
+      var v = r[sub.key], prev = i ? sw[i - 1][sub.key] : null, cx = X(r.y), d = 7;
+      s += '<g' + tipAttr("<b>" + esc(T_) + ", " + esc(r.schoolYear) + "</b><br>" + esc(NX.f.cap(sub.label || "")) + ': <span class="t">' + v.toFixed(1) + "%</span> at or above proficient" + (prev != null ? "<br>" + prev.toFixed(1) + "% the year before" : "<br>First year of " + esc(T_) + ". Nothing earlier is comparable.")) + '><circle cx="' + cx + '" cy="' + c2 + '" r="15" fill="transparent"/>';
+      s += '<path d="M' + cx + " " + (c2 - d) + "L" + (cx + d) + " " + c2 + "L" + cx + " " + (c2 + d) + "L" + (cx - d) + " " + c2 + 'Z" fill="' + COL.standard + '" stroke="' + COL.ink + '" stroke-width="1.5"/>';
+      /* On a narrow screen neighbouring years sit close together, so labels alternate below and above the line. */
+      var hug = narrow && i === 0 && brk != null;   /* keep the first label clear of the break line */
+      s += '<text x="' + (hug ? cx - 7 : cx) + '" y="' + (narrow && i % 2 ? c2 - 13 : c2 + 25) + '" text-anchor="' + (hug ? "start" : "middle") + '" style="font-family:var(--mono);fill:#16213A">' + v.toFixed(1) + "%</text></g>";
+    });
+    return s + "</svg>";
+  };
+
   /* --- Achievement levels as one stacked bar per row. rows: [{label, v:[below, basic, proficient, advanced], tip}] --- */
   var LEVELS = ["Below NAEP Basic", "NAEP Basic", "NAEP Proficient", "NAEP Advanced"], LEVCOL = ["#DCE3EE", "#A9C9F3", "#4F96E8", "#1A5CB4"];
   ch.levelNames = LEVELS; ch.levelColors = LEVCOL;
@@ -523,7 +587,8 @@
     var page = document.body.getAttribute("data-page") || "index";
     var head = document.getElementById("site-header");
     if (head) {
-      head.innerHTML = '<div class="banner"><div class="wrap">' + esc(C.site.banner) + '</div></div>';
+      var home = C.site.home;
+      head.innerHTML = '<div class="banner"><div class="wrap">' + (home && home.href ? '<a class="uplink" href="' + esc(home.href) + '">← ' + esc(home.label || "Up") + "</a>" : "") + esc(C.site.banner) + '</div></div>';
       var bar = document.createElement("div"); bar.className = "site-head";
       bar.innerHTML = '<div class="wrap"><a class="brand" href="index.html">' + esc(C.site.title) + "<small>" + esc(latest(CELLS[0])) + ' results</small></a><nav class="site-nav" aria-label="Pages">' +
         NX.PAGES.map(function (p) { return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : "") + ">" + p.label + "</a>"; }).join("") + "</nav></div>";

@@ -16,10 +16,13 @@
     return Object.keys(m).map(function (sj) { return m[sj] + " in " + sj; }).join(", ");
   }
   function stateTestCards() {
-    var sw = C.stateTest.statewide || []; if (!sw.length) return "";
+    var st = C.stateTest, sw = (st.statewide || []).filter(function (r) { return r.prog === st.current; }); if (!sw.length) return "";
+    var subs = Object.keys(st.subjects || {}).map(function (k) { return st.subjects[k]; });
     return '<div class="cards2">' + sw.slice().reverse().map(function (r, i) {
       var prev = sw[sw.length - 2 - i];
-      return '<div class="mini"><h3>' + esc(stp[r.prog].name) + ", " + esc(r.schoolYear) + "</h3><p>English language arts: <b class=\"mono\">" + r.ela.toFixed(1) + "%</b> at or above proficient" + (prev ? " (" + prev.ela.toFixed(1) + "% the year before)" : "") + ".<br>Math: <b class=\"mono\">" + r.math.toFixed(1) + "%</b>" + (prev ? " (" + prev.math.toFixed(1) + "% the year before)" : "") + ".</p><p>" + esc(C.stateTest.metric) + '. <a href="' + esc(C.sources[r.src].url) + '" rel="noopener">Source</a></p></div>';
+      return '<div class="mini"><h3>' + esc(stp[r.prog].name) + ", " + esc(r.schoolYear) + "</h3><p>" + subs.filter(function (x) { return r[x.key] != null; }).map(function (x, n) {
+        return esc(f.cap(x.label)) + ': <b class="mono">' + r[x.key].toFixed(1) + "%</b>" + (n ? "" : " at or above proficient") + (prev && prev[x.key] != null ? " (" + prev[x.key].toFixed(1) + "% the year before)" : "") + ".";
+      }).join("<br>") + "</p><p>" + (prev ? "" : "First year of " + esc(stp[r.prog].name) + ". Nothing earlier is comparable. ") + esc(st.metric) + '. <a href="' + esc(C.sources[r.src].url) + '" rel="noopener">Source</a></p></div>';
     }).join("") + "</div>";
   }
 
@@ -98,7 +101,7 @@
     s += h.table("proficient", ST + ", " + L + ": percent of students by NAEP achievement level. The last column is NCES’s test of " + ST + " against the nation for the share at or above NAEP Proficient.",
       [{ t: "Grade and subject" }, { t: "Below Basic", n: 1 }, { t: "At or above Basic", n: 1 }, { t: "At or above Proficient", n: 1 }, { t: "Advanced", n: 1 }, { t: "Nation, at or above Proficient", n: 1 }, { t: ST + " against the nation" }],
       rows.map(function (r) { var c = q.sigJuris(r.k, "ap", "NP"); return [r.label, f.pc(r.bb), f.pc(100 - r.bb), f.pc(r.ap), f.pc(r.ad), f.pc(q.num(r.k, "NP", "ap", L)), chip(c, SHORT[c])]; }));
-    s += '<p class="because"><b>' + esc(MAST) + " uses the same word for a different bar.</b> Its proficient is the state’s own standard. " + esc(C.mapping.unmapped.note) + " " + esc(C.stateTest.flags.combined) + "</p>" + stateTestCards();
+    s += '<p class="because"><b>' + esc(MAST) + " uses the same word for a different bar.</b> Its proficient is the state’s own standard, on its own scale. A " + esc(MAST) + ' percentage and a NAEP percentage are not comparable, so they are not shown together here. <a href="districts.html#statetest">' + esc(MAST) + " results are on the districts page</a>.</p>";
     var k0 = CELLS.indexOf("G4R") >= 0 ? "G4R" : CELLS[0], ap0 = q.num(k0, "ST", "ap", L);
     s += h.notes([
       "<b>Whether students are at grade level.</b> NAEP has no grade-level measure.",
@@ -106,9 +109,9 @@
       pub ? "<b>How your child or school is doing.</b> NAEP gives no scores for students or schools." : "<b>Whether the state’s bar is right.</b> Where a state sets proficient is a policy choice."
     ], f.pc(ap0) + " of " + S.name + "’s grade " + CELL[k0].grade + " students scored at or above NAEP Proficient in " + CELL[k0].subject + " in " + L + ", a national benchmark that is not the same as grade level.",
       ["“Can’t read” or “below grade level” for students below NAEP Proficient. Students at NAEP Basic show partial mastery of the knowledge and skills that proficient work at their grade requires.",
-        "Putting a NAEP percentage and a " + esc(MAST) + " percentage in one sentence without saying they are different tests."]);
+        "Setting a NAEP percentage beside a " + esc(MAST) + " percentage. They are on different scales and are not comparable."]);
     s += h.usefor(pub ? "understanding the word before reading any percentage that uses it." : "defining the word the first time it appears in a story.", "judging whether " + ST + "’s students are on grade level.");
-    s += h.srcs(["naep", "cuts", "mast2026", "mast2025"]);
+    s += h.srcs(["naep", "cuts", "mast2025"]);
     el.innerHTML = s;
   };
 
@@ -232,8 +235,8 @@
   };
 
   V.statetest = function (el) {
-    var fl = C.stateTest.flags, by = baseBySubject();
-    var s = '<p class="answer"><strong>Side by side, never subtracted.</strong> NAEP and ' + esc(MAST) + " answer different questions. Only " + esc(MAST) + " can say anything about your district, and only NAEP can compare " + ST + " with other states.</p>";
+    var st = C.stateTest, fl = st.flags, by = baseBySubject(), old = stp[C.mapping.program] || {}, reg = (st.regimes || [])[0] || {};
+    var s = '<p class="answer"><strong>Use each test for its own job, and keep their numbers apart.</strong> Only ' + esc(MAST) + " can say anything about your district, and only NAEP can compare " + ST + " with other states. Their results sit on different scales and are not comparable.</p>";
     var rows = [
       ["Who takes it", "A sample of students in a sample of schools", esc(own.who || "")],
       ["Grades", "Grades 4 and 8 for state results", esc(own.grades || "")],
@@ -246,14 +249,18 @@
     s += '<div class="scroll"><table class="data"><caption>Two tests built for different jobs.</caption><thead><tr><th scope="col"></th><th scope="col">NAEP</th><th scope="col">' + esc(own.name || MAST) + "</th></tr></thead><tbody>" +
       rows.map(function (r) { return '<tr><th scope="row">' + r[0] + "</th><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("") + "</tbody></table></div>";
     s += '<p class="because"><b>What ' + esc(MAST) + " shows statewide so far.</b> " + esc(own.note || "") + " " + esc(fl.firstTrend || "") + "</p>" + stateTestCards();
+    if (st.changeNote) s += '<p class="because">' + esc(st.changeNote) + "</p>";
+    if (old.name) s += h.brk("Earlier test, closed: " + esc(old.name) + (old.span ? ", " + esc(old.span) : "")) + '<p class="because">' + esc(fl.notComparable || "") + " " + esc(reg.note || "") + " No " + esc(old.name) + " results are shown on this site.</p>";
     s += h.notes([
       "<b>Whether " + esc(MAST) + " is harder or easier than NAEP.</b> " + esc(C.mapping.unmapped.note),
-      "<b>Anything across the change of tests.</b> " + esc(fl.notComparable || ""),
-      "<b>A grade-by-grade match.</b> " + esc(fl.combined || "")
-    ], "On " + (own.name || MAST) + ", our results are comparable from 2024-25 on. NAEP tells us how the state as a whole compares with the country.",
-      ["A trend line that runs from Smarter Balanced into " + esc(MAST) + ".",
-        "“NAEP says only a third are proficient” as a correction to a " + esc(MAST) + " figure. They are different standards."]);
-    s += h.usefor("explaining to a board why two tests give two different percentages.", "predicting one test from the other.");
+      "<b>Anything across the change of tests.</b> A change of test, scale or cut score is a break. No line and no sentence crosses it.",
+      "<b>A grade-by-grade match.</b> " + esc(fl.combined || ""),
+      "<b>How " + esc(MAST) + " compares with other states’ tests.</b> Every state test has its own scale. NAEP is the common yardstick across states."
+    ], "On " + (own.name || MAST) + ", our results are comparable from " + (reg.schoolYear || "its first year") + " on. NAEP tells us how the state as a whole compares with the country.",
+      [(old.name ? "A trend line that runs from " + esc(old.name) + " into " + esc(MAST) + "." : "A trend line that crosses a change of test."),
+        "Using a NAEP percentage as a correction to a " + esc(MAST) + " figure. They are different standards on different scales.",
+        "Ranking " + esc(MAST) + " results against another state’s test results."]);
+    s += h.usefor("explaining to a board why the two tests are reported separately.", "predicting one test from the other.");
     s += h.srcs(["mast2026", "mast2025", "opi2024", "naep"]);
     el.innerHTML = s;
   };
@@ -337,24 +344,28 @@
   };
 
   V.linking = function (el) {
-    var M = C.mapping, yrs = Object.keys(M.years).sort(), yr = M.latest, rows = [];
+    var M = C.mapping, yrs = Object.keys(M.years).sort(), yr = M.latest, rows = [], st = C.stateTest, old = stp[M.program] || {}, O_ = esc(old.name || "the earlier test");
     yrs.forEach(function (y) { CELLS.forEach(function (k) { var x = M.years[y].cells[k]; if (x) rows.push({ y: y, k: k, x: x }); }); });
     var cov = CELLS.map(function (k) { return M.years[yr].cells[k].covPop; }).filter(function (v) { return v != null; });
     var maxRe = Math.max.apply(null, rows.map(function (r) { return r.x.re; }));
-    var s = '<p class="answer">The link is <strong>NCES’s state mapping study</strong>, and for ' + ST + " it is solid through " + yrs[yrs.length - 2] + " and thinner in " + yr + ". " + (cov.length ? "The " + yr + " mapping rests on schools with " + f.r0(Math.min.apply(null, cov)) + " to " + f.r0(Math.max.apply(null, cov)) + " percent of students. " : "") + "The current state test, " + esc(MAST) + ", has no link to NAEP at all yet.</p>";
-    s += '<div class="scroll"><table class="data"><caption>NAEP equivalent of ' + ST + "’s proficiency standard, by year. Relative error is the share of the mapping’s error not explained by sampling. NCES treats values above 0.5 as a caution. The largest here is " + maxRe.toFixed(1) + '.</caption><thead><tr><th scope="col">Year</th><th scope="col">Grade and subject</th><th scope="col" class="n">NAEP equivalent</th><th scope="col" class="n">SE</th><th scope="col" class="n">Relative error</th><th scope="col">NCES level range</th><th scope="col" class="n">Met state standard</th><th scope="col" class="n">At or above NAEP Proficient</th><th scope="col" class="n">Students covered</th></tr></thead><tbody>' +
+    var sw = (st.statewide || []).filter(function (r) { return r.prog === st.current; }), overlap = sw.length && +L >= sw[0].y;
+    var s = '<p class="answer"><strong>Not for ' + esc(MAST) + ".</strong> The one bridge between a state’s standard and the NAEP scale is NCES’s state mapping study. For " + ST + " it covers only the earlier test, " + O_ + ": solid through " + yrs[yrs.length - 2] + " and thinner in " + yr + (cov.length ? ", when it rests on schools with " + f.r0(Math.min.apply(null, cov)) + " to " + f.r0(Math.max.apply(null, cov)) + " percent of students" : "") + ".</p>";
+    s += '<p class="because">The mapping places a standard on the NAEP scale. It does not convert scores, so it cannot carry a ' + esc(MAST) + " result onto the NAEP scale, or a NAEP result onto the " + esc(MAST) + " scale.</p>";
+    s += '<p class="because"><b>What a fair comparison of the two tests would need.</b> Change within each test over the same window, in standard deviation units, taken from means and standard deviations or from several cut scores. One percent-proficient figure is the weakest route.' + (sw.length ? " " + esc(MAST) + " has " + f.words(sw.length) + (sw.length === 1 ? " year" : " years") + " of statewide results" + (overlap ? "." : ", and no NAEP result falls inside them yet.") : "") + "</p>";
+    s += h.brk("Earlier test, closed: " + O_ + (old.span ? ", " + esc(old.span) : ""));
+    s += '<div class="scroll"><table class="data"><caption>NAEP equivalent of the ' + O_ + " proficiency standard, by year. Relative error is the share of the mapping’s error not explained by sampling. NCES treats values above 0.5 as a caution. The largest here is " + maxRe.toFixed(1) + '.</caption><thead><tr><th scope="col">Year</th><th scope="col">Grade and subject</th><th scope="col" class="n">NAEP equivalent</th><th scope="col" class="n">SE</th><th scope="col" class="n">Relative error</th><th scope="col">NCES level range</th><th scope="col" class="n">Students covered</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var x = r.x;
-        return '<tr><th scope="row">' + r.y + "</th><td>" + CELL[r.k].label + '</td><td class="n">' + x.eq + '</td><td class="n">' + x.se.toFixed(1) + '</td><td class="n">' + x.re.toFixed(1) + "</td><td>" + (x.level || "–") + '</td><td class="n">' + (x.pctState != null ? x.pctState.toFixed(1) + "%" : "–") + '</td><td class="n">' + (x.pctNaep != null ? x.pctNaep.toFixed(1) + "%" : "–") + '</td><td class="n">' + (x.covPop != null ? x.covPop.toFixed(1) + "%" : "–") + "</td></tr>";
+        return '<tr><th scope="row">' + r.y + "</th><td>" + CELL[r.k].label + '</td><td class="n">' + x.eq + '</td><td class="n">' + x.se.toFixed(1) + '</td><td class="n">' + x.re.toFixed(1) + "</td><td>" + (x.level || "–") + '</td><td class="n">' + (x.covPop != null ? x.covPop.toFixed(1) + "%" : "–") + "</td></tr>";
       }).join("") + "</tbody></table></div>";
     var moved = CELLS.filter(function (k) { var a = M.years[yrs[yrs.length - 2]].cells[k], b = M.years[yr].cells[k]; return a && b && a.level && b.level && a.level !== b.level; });
     s += '<p class="because">' + esc(M.coverageNote) + (moved.length ? " NCES’s level label changed between " + yrs[yrs.length - 2] + " and " + yr + " for " + names(moved) + ", while the estimates " + (moved.every(function (k) { return M.years[yr].cells[k].eq === M.years[yrs[yrs.length - 2]].cells[k].eq; }) ? "did not move" : "moved by " + f.list(moved.map(function (k) { return String(Math.abs(M.years[yr].cells[k].eq - M.years[yrs[yrs.length - 2]].cells[k].eq)); })) + " points") + ". NCES cautions that a change in the mapped level does not always mean the score changed significantly." : "") + "</p>";
     s += h.notes([
       "<b>Anything about " + esc(MAST) + ".</b> " + esc(M.unmapped.note),
-      "<b>Student-level concordance.</b> The mapping is an equipercentile link of school-level percentages, not a crosswalk of scores.",
+      "<b>A score crosswalk.</b> The mapping is an equipercentile link built from school-level percentages. It is not a concordance of student scores.",
       "<b>Why a level label moved.</b> The label depends on the estimate and its standard error together."
     ], null);
-    s += h.usefor("bounding claims about how demanding the state’s former standard was.", "converting state test scores to NAEP scores, or any statement about " + esc(MAST) + ".");
+    s += h.usefor("bounding claims about how demanding the state’s earlier standard was.", "converting state test scores to NAEP scores, or any statement about " + esc(MAST) + ".");
     s += h.srcs(["map2024", "map2022", "map2019", "opi2024"]);
     el.innerHTML = s;
   };
@@ -428,6 +439,8 @@
     out.push(["District and school results", "None for " + ST + ".", esc(C.naep.districtResults.note)]);
     out.push([esc(MAST) + " on the NAEP scale", "Not available.", esc(C.mapping.unmapped.note)]);
     out.push(["State test results by grade", "Not shown.", esc(C.stateTest.statusNote)]);
+    var oldT = stp[C.mapping.program];
+    if (oldT && oldT.closed) out.push([esc(oldT.name) + " results", "Not shown.", "The earlier state test is closed history. Its results are not comparable with " + esc(MAST) + ", so the site carries none of them. It shows only where NCES placed that test’s standard on the NAEP scale."]);
     CELLS.forEach(function (k) {
       var c = q.cell(k), gone = c.years.filter(function (y, i) { return !/R\d$/.test(y) && !q.isP(c.t.ST.mn[i]); });
       if (gone.length) out.push([CELL[k].label + " before " + q.baseYear(k), "No comparable " + ST + " result for " + f.list(gone) + ".", "The state did not take part, or was tested only under earlier rules that did not permit accommodations."]);

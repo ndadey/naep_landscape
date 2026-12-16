@@ -145,14 +145,19 @@
 
   /* ============================================================== OVERVIEW */
 
-  V.readings = function (el) {
+  /* The results in plain words. This comes before any table or chart. */
+  V.summary = function (el) {
     var tn = T.nation(), tp = T.prior(), t9 = T.pre();
-    var s = '<p class="lede-two">In ' + L + ", " + ST + " scored " + phrase(tn, "the nation") + ". Compared with its own " + PRIOR + " results, " + ST + " was " + phrase(tp) + ". Compared with " + PRE + ", it was " + phrase(t9) + ".</p>";
+    el.innerHTML = '<p class="lede-two">In ' + L + ", " + ST + " scored " + phrase(tn, "the nation") + '.</p><p class="lede-two">Compared with its own ' + PRIOR + " results, " + ST + " was " + phrase(tp) + '.</p><p class="lede-two">Compared with ' + PRE + ", it was " + phrase(t9) + ".</p>";
+  };
+
+  V.readings = function (el) {
+    var s = "";
     function cmpCell(c, label, cls, extra) {
       if (!c) return '<td class="' + cls + '" data-label="' + esc(label) + '">Not available</td>';
       return '<td class="' + cls + '" data-label="' + esc(label) + '"><div class="cmp">' + chip(c.code, SHORT[c.code]) + '<span class="d">' + (extra ? f.sg(c.d) + extra : dpts(c.d)) + "</span>" + NX.ivbar(c) + "</div></td>";
     }
-    s += '<div class="two"><table class="readings"><colgroup><col class="c1"><col class="c2"><col><col><col><col></colgroup><thead><tr class="grp"><th></th><th></th><th class="r1" scope="col">Reading 1: next to the nation</th><th class="r2" colspan="3" scope="colgroup">Reading 2: next to its own past</th></tr>' +
+    s += '<div class="two"><table class="readings"><colgroup><col class="c1"><col class="c2"><col><col><col><col></colgroup><thead><tr class="grp"><th></th><th></th><th class="r1" scope="col">Next to the nation</th><th class="r2" colspan="3" scope="colgroup">Next to its own past</th></tr>' +
       '<tr><th scope="col">Grade and subject</th><th scope="col">' + ST + ", " + L + '</th><th scope="col">Against the nation, ' + L + '</th><th scope="col">Against ' + PRIOR + '</th><th scope="col">Against ' + PRE + '</th><th scope="col">Against the first comparable year</th></tr></thead><tbody>';
     CELLS.forEach(function (k) {
       var a = q.pair(k, "ST", "mn", L), b = q.pair(k, "NP", "mn", L), by = q.baseYear(k);
@@ -170,7 +175,7 @@
     { q: "Is {state} above or below the nation?", to: "state-leaders.html#standing", who: "State leaders", kw: "above below nation national average compare standing higher lower behind ahead", alt: [["Public", "public.html#tiles"]] },
     { q: "Are {state}’s scores going up or down?", to: "press.html#change", who: "Press", kw: "up down trend rise fall drop decline improve increase decrease change gain loss", alt: [["Public", "public.html#clocks"]] },
     { q: "Have scores recovered from the pandemic?", to: "state-leaders.html#standing", who: "State leaders", kw: "pandemic covid recover recovery 2019 learning loss rebound back", alt: [["Legislators", "legislators.html#claims"]] },
-    { q: "How do our state test results compare with NAEP’s?", to: "state-leaders.html#compare", who: "State leaders", kw: "state test mast smarter balanced sbac compare honesty gap discrepancy assessment results", alt: [["Districts", "districts.html#statetest"]] },
+    { q: "Can {test} results be lined up with NAEP’s?", to: "state-leaders.html#compare", who: "State leaders", kw: "state test own assessment compare comparison line up results discrepancy honesty gap different scale", tests: true, alt: [["Districts", "districts.html#statetest"]] },
     { q: "Is {state}’s proficiency bar high or low?", to: "legislators.html#bar", who: "Legislators", kw: "bar standard rigor cut score proficiency high low mapping easy hard", alt: [["Researchers", "researchers.html#linking"]] },
     { q: "What does “proficient” actually mean?", to: "public.html#proficient", who: "Public", kw: "proficient proficiency grade level basic advanced meaning mean achievement levels", alt: [["Press", "press.html#proficient"]] },
     { q: "Which students need attention most?", to: "state-leaders.html#attention", who: "State leaders", kw: "gap gaps equity students groups subgroups attention lowest struggling native american indian disabilities poverty girls boys", alt: [["Districts", "districts.html#hypotheses"]] },
@@ -197,7 +202,7 @@
       var toks = input.value.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(function (t) { return t.length > 1 && !STOP[t]; });
       if (!toks.length) { msg.textContent = ""; draw(QUESTIONS); return; }
       var scored = QUESTIONS.map(function (Q) {
-        var hay = (f.fill(Q.q) + " " + Q.kw).toLowerCase().split(/[^a-z0-9]+/), sc = 0;
+        var hay = (f.fill(Q.q) + " " + Q.kw + (Q.tests ? " " + Object.keys(C.stateTest.programs).map(function (k) { return k + " " + C.stateTest.programs[k].name; }).join(" ") : "")).toLowerCase().split(/[^a-z0-9]+/), sc = 0;
         toks.forEach(function (t) { if (hay.some(function (w) { return w === t || (t.length > 3 && (w.indexOf(t) === 0 || t.indexOf(w) === 0 && w.length > 3)); })) sc++; });
         return { Q: Q, sc: sc };
       }).filter(function (x) { return x.sc > 0; }).sort(function (a, b) { return b.sc - a.sc; });
@@ -258,44 +263,89 @@
     el.innerHTML = s;
   };
 
-  V.compare = function (el, o) {
-    var ck = NX.state.cell, M = C.mapping, yr = M.latest, m = M.years[yr].cells[ck], cuts = C.naep.cuts[ck], prog = M.years[yr].program;
-    var yrsM = Object.keys(M.years).sort(), prevY = yrsM[yrsM.indexOf(yr) - 1], pm = prevY ? M.years[prevY].cells[ck] : null;
-    var aud = o.aud || "leaders";
+  /* ---- The state's own test beside NAEP.
+     Rules: a score means something only on its own scale. Results from two tests are never set
+     side by side as levels. Change is read within one test. A change of test is a break. ---- */
+  function curTest() { var st = C.stateTest; return st.programs[st.current] || {}; }
+  function oldTest() { return C.stateTest.programs[C.mapping.program] || {}; }
+  function ownRows(ck) {
+    var st = C.stateTest, sub = (st.subjects || {})[CELL[ck].subject] || {};
+    return { sub: sub, rows: (st.statewide || []).filter(function (r) { return r.prog === st.current && r[sub.key] != null; }) };
+  }
+
+  V.compare = function (el) {
+    var ck = NX.state.cell, st = C.stateTest, cur = curTest(), old = oldTest(), T_ = esc(cur.short || cur.name || "the state test"), own = ownRows(ck), sw = own.rows, sub = own.sub;
+    var first = sw[0], last = sw[sw.length - 1], prev = sw.length > 1 ? sw[sw.length - 2] : null, nx = C.nextRelease || {}, Lk = q.latest(ck);
     var s = h.cellSeg();
-    var levelTxt = m.level === "Proficient" ? "in the <strong>NAEP Proficient range</strong> (NAEP Proficient starts at " + cuts[1] + ")" : m.level === "Basic" ? "in the <strong>NAEP Basic range</strong> (NAEP Basic starts at " + cuts[0] + " and NAEP Proficient at " + cuts[1] + ")" : m.level === "Advanced" ? "in the <strong>NAEP Advanced range</strong>" : "<strong>below NAEP Basic</strong> (which starts at " + cuts[0] + ")";
-    var gap = m.pctState - m.pctNaep, gapTxt = Math.abs(gap) < 3 ? "about the same share" : (gap > 0 ? "more students" : "fewer students");
-    s += '<p class="answer">On NCES’s ' + yr + " mapping, " + ST + "’s proficiency standard for " + lc(ck) + " is equivalent to a NAEP score of <strong>" + m.eq + "</strong>, which NCES places " + levelTxt + ". In the schools used for the mapping, <strong>" + f.pc(m.pctState) + "</strong> of students met the state standard and <strong>" + f.pc(m.pctNaep) + "</strong> scored at or above NAEP Proficient" + (Math.abs(gap) < 3 ? ", " + gapTxt + "." : ": " + gapTxt + " clear the state’s bar than clear NAEP’s.") + "</p>";
-    var st = C.stateTest, sw = st.statewide || [], last = sw[sw.length - 1], un = M.unmapped;
-    s += '<p class="because">That standard belongs to ' + esc(st.programs.sbac.name) + ". " + esc(un.note) + (last ? " So the newest " + esc(un.program) + " results (" + f.r1(last.ela) + "% proficient in English language arts and " + f.r1(last.math) + "% in math in " + esc(last.schoolYear) + ") cannot be lined up against NAEP yet." : "") + "</p>";
+    if (!first) { el.innerHTML = s + '<p class="answer">No statewide ' + T_ + " results are on this site yet.</p>"; return; }
+    var overlap = +Lk >= first.y;
+    s += '<p class="answer">' + (overlap
+      ? "<strong>Only by direction, never by level.</strong> " + T_ + " and NAEP both have results since " + esc(first.schoolYear) + ". Each can be read for whether it moved up or down on its own scale."
+      : "<strong>Not yet, and never by their levels.</strong> " + T_ + ", " + ST + "’s own test since " + esc(first.schoolYear) + ", has " + f.words(sw.length) + (sw.length === 1 ? " year" : " years") + " of statewide results. NAEP last tested " + ST + " in " + Lk + ", before " + T_ + " began. The first NAEP results that overlap it are the " + esc(nx.label || "next results") + ", expected " + esc(nx.when || "later") + ".") + "</p>";
+    s += '<p class="because">' + (overlap ? "" : "When they do overlap, the fair reading is whether each test moved up or down on its own scale. ") + "A " + T_ + " percentage and a NAEP score or percentage sit on different scales and are not comparable.</p>";
     var w = u.width(el);
-    s += h.figure(CELL[ck].label + ": where " + ST + "’s proficiency standard sits on the NAEP scale", ch.ruler(w, ck),
-      "Each diamond is NCES’s estimate of the NAEP score that matches " + ST + "’s proficiency standard that year. The line through it is plus or minus two standard errors. Dashed lines mark the NAEP achievement-level cut scores.",
-      '<div class="legend"><span><i class="dia"></i>' + ST + '’s proficiency standard</span><span><i class="dot"></i>' + ST + ' average</span><span><i class="ring" style="border-color:#6B7487"></i>Nation average</span></div>');
-    s += h.figure("The same students, two yardsticks (" + yr + ", schools used for the mapping)", ch.bars(Math.min(w, 620), [
-      { label: "Met " + S.name + "’s proficiency standard (" + st.programs.sbac.short + ")", v: m.pctState, color: NX.COL.standard, note: "NCES state mapping, " + yr },
-      { label: "Scored at or above NAEP Proficient", v: m.pctNaep, color: NX.COL.state, note: "NCES state mapping, " + yr }
-    ], 100, "%"), "");
+    s += h.figure(CELL[ck].label + " on NAEP, and " + esc(sub.label || "") + " on " + T_ + ": when each test has a result", ch.calendar(w, ck),
+      "Each test has its own line because each has its own scale. The numbers are labels. Nothing here places a NAEP score and a " + T_ + " percentage on one axis." + (old.name ? " " + esc(old.name) + " results are not shown, because a change of test is a break that no line crosses." : ""),
+      '<div class="legend"><span><i class="dot"></i>NAEP result</span>' + (nx.assessmentYear > +Lk ? '<span><i class="ring" style="border-color:#257de0"></i>NAEP given, results not out</span>' : "") + '<span><i class="dia"></i>' + T_ + " result</span></div>");
+    var c = q.vsYear(ck, PRIOR), a = q.pair(ck, "ST", "mn", Lk), b = q.pair(ck, "ST", "mn", PRIOR), v1 = last[sub.key], v0 = prev ? prev[sub.key] : null;
+    s += '<div class="cards2"><div class="mini"><h3>Change on NAEP, ' + lc(ck) + "</h3><p>Average score <b class=\"mono\">" + f.r0(a[0]) + "</b> in " + Lk + " and <b class=\"mono\">" + f.r0(b[0]) + "</b> in " + PRIOR + ".</p><p>" + (c ? chip(c.code, SHORT[c.code]) + " NCES’s test of " + Lk + " against " + PRIOR + "." : "No test available.") + "</p></div>";
+    s += '<div class="mini"><h3>Change on ' + T_ + ", " + esc(sub.label || "") + "</h3><p><b class=\"mono\">" + v1.toFixed(1) + "%</b> at or above proficient in " + esc(last.schoolYear) + (prev ? " and <b class=\"mono\">" + v0.toFixed(1) + "%</b> in " + esc(prev.schoolYear) + ": " + f.r1(Math.abs(v1 - v0)) + " percentage points " + (v1 > v0 ? "higher" : v1 < v0 ? "lower" : "apart") + "." : ". This is its first year, so there is no change to read yet.") + "</p><p>" + esc(st.changeNote || "") + "</p></div></div>";
+    s += '<p class="because"><b>Read each card on its own.</b> The two changes cover different years, different grades and different scales, so they are not evidence that the tests agree or disagree.</p>';
+    var head = [{ t: "Test" }, { t: "What is reported" }, { t: "Year" }, { t: "Result", n: 1 }], rows = [];
+    q.trendYears(ck).filter(function (y) { return +y >= +PRE && q.isP(q.pair(ck, "ST", "mn", y)); }).forEach(function (y) { var p = q.pair(ck, "ST", "mn", y); rows.push(["NAEP", "Average score, " + lc(ck) + ", a sample of students", y, f.r0(p[0]) + " (" + f.moe(p[1]) + ")"]); });
+    sw.forEach(function (r) { rows.push([T_, esc(st.metric) + ", " + esc(sub.label || ""), esc(r.schoolYear), r[sub.key].toFixed(1) + "%"]); });
+    s += h.table("compare", "Every result on the calendar above. NAEP rows and " + T_ + " rows are on different scales and are listed together only for reference.", head, rows);
+    s += h.notes([
+      "<b>Whether " + T_ + " is harder or easier than NAEP.</b> " + esc(C.mapping.unmapped.note),
+      "<b>Anything across the change of tests.</b> " + esc(st.flags.notComparable || ""),
+      "<b>A grade-by-grade match.</b> " + esc(st.flags.combined || ""),
+      "<b>How " + T_ + " compares with other states’ tests.</b> Every state test has its own scale. NAEP is the common yardstick across states."
+    ], "On " + (cur.name || "the state test") + ", " + v1.toFixed(1) + "% of students" + (cur.grades ? " in " + cur.grades.toLowerCase() : "") + " were at or above proficient in " + (sub.label || "") + " in " + last.schoolYear + (prev ? ", compared with " + v0.toFixed(1) + "% the year before" : "") + ". NAEP’s next reading of " + S.name + " comes with the " + (nx.label || "next results") + ".",
+      ["Setting a " + T_ + " percentage beside a NAEP percentage. They are on different scales and are not comparable.",
+        (old.name ? "A trend line that runs from " + esc(old.name) + " into " + T_ + "." : "A trend line that crosses a change of test."),
+        "Ranking " + T_ + " results against another state’s test results."]);
+    s += h.usefor("explaining why the two tests are reported separately, before someone lines them up for you.", "predicting NAEP from " + T_ + ", or the reverse.");
+    s += '<p class="because">Where the state’s proficiency bar sits against NAEP’s is a separate question. <a href="legislators.html#bar">See the proficiency bar</a>.</p>';
+    s += h.srcs(["mast2026", "mast2025", "naep", "schedule"]);
+    el.innerHTML = s;
+  };
+
+  V.bar = function (el) {
+    var ck = NX.state.cell, M = C.mapping, yr = M.latest, m = M.years[yr].cells[ck], cuts = C.naep.cuts[ck], cur = curTest(), old = oldTest(), un = M.unmapped;
+    var T_ = esc(cur.short || cur.name || "the current test"), O_ = esc(old.name || "the earlier test");
+    var yrsM = Object.keys(M.years).sort(), prevY = yrsM[yrsM.indexOf(yr) - 1], pm = prevY ? M.years[prevY].cells[ck] : null;
+    var s = '<p class="answer"><strong>For ' + T_ + ", that is not known yet.</strong> The one bridge between a state’s standard and the NAEP scale is NCES’s state mapping study, and it has not mapped " + T_ + ". Its newest edition (" + yr + ") covers " + ST + "’s earlier test, " + O_ + ".</p>";
+    s += '<p class="because">The mapping places a standard on the NAEP scale. It does not convert scores, and it says nothing about how students did on ' + T_ + ".</p>";
+    s += h.brk("Earlier test, closed: " + O_ + (old.span ? ", " + esc(old.span) : ""));
+    s += '<div class="closed">' + h.cellSeg();
+    var levelTxt = m.level === "Proficient" ? "in the <strong>NAEP Proficient range</strong> (NAEP Proficient starts at " + cuts[1] + ")" : m.level === "Basic" ? "in the <strong>NAEP Basic range</strong> (NAEP Basic starts at " + cuts[0] + " and NAEP Proficient at " + cuts[1] + ")" : m.level === "Advanced" ? "in the <strong>NAEP Advanced range</strong>" : "<strong>below NAEP Basic</strong> (which starts at " + cuts[0] + ")";
+    s += '<p class="because"><b>Where NCES placed the ' + O_ + " standard.</b> For " + lc(ck) + ", at a NAEP score of <strong>" + m.eq + "</strong> in " + yr + ", which NCES places " + levelTxt + "." + (m.covPop != null ? " That year’s mapping rests on schools with about " + f.pc(m.covPop) + " of students." : "") + "</p>";
+    var w = Math.max(300, u.width(el) - 34);
+    s += h.figure(CELL[ck].label + ": where NCES placed the " + O_ + " proficiency standard on the NAEP scale", ch.ruler(w, ck),
+      "Each diamond is NCES’s estimate of the NAEP score that matches the " + O_ + " proficiency standard that year. The line through it is plus or minus two standard errors. Dashed lines mark the NAEP achievement-level cut scores.",
+      '<div class="legend"><span><i class="dia"></i>' + O_ + ' proficiency standard</span><span><i class="dot"></i>' + ST + ' average on NAEP</span><span><i class="ring" style="border-color:#6B7487"></i>Nation average on NAEP</span></div>');
     if (pm && pm.level && m.level && pm.level !== m.level && Math.abs(pm.eq - m.eq) <= 2)
       s += '<p class="because"><b>A caution on the label.</b> NCES’s label for this standard moved from ' + pm.level + " (" + prevY + ") to " + m.level + " (" + yr + ") while its estimate " + (pm.eq === m.eq ? "stayed at " + m.eq : "went from " + pm.eq + " to " + m.eq) + ". NCES itself cautions that a change in the mapped level does not always mean the score changed significantly.</p>";
-    s += h.table("compare", CELL[ck].label + ": NCES mapping of " + ST + "’s proficiency standard onto the NAEP scale.",
-      [{ t: "Year" }, { t: "NAEP equivalent", n: 1 }, { t: "Standard error", n: 1 }, { t: "Relative error", n: 1 }, { t: "NCES level range" }, { t: "Met state standard", n: 1 }, { t: "At or above NAEP Proficient", n: 1 }, { t: "Students covered", n: 1 }, { t: "State test" }],
+    s += h.table("bar", CELL[ck].label + ": NCES mapping of the " + O_ + " proficiency standard onto the NAEP scale.",
+      [{ t: "Year" }, { t: "NAEP equivalent", n: 1 }, { t: "Standard error", n: 1 }, { t: "Relative error", n: 1 }, { t: "NCES level range" }, { t: "Students covered", n: 1 }, { t: "State test" }],
       yrsM.map(function (y) {
         var x = M.years[y].cells[ck];
-        return [y, String(x.eq), x.se.toFixed(1), x.re.toFixed(1), x.level || "–", x.pctState != null ? x.pctState.toFixed(1) + "%" : "–", x.pctNaep != null ? x.pctNaep.toFixed(1) + "%" : "–", x.covPop != null ? x.covPop.toFixed(1) + "%" : "–", esc(M.years[y].program)];
+        return [y, String(x.eq), x.se.toFixed(1), x.re.toFixed(1), x.level || "–", x.covPop != null ? x.covPop.toFixed(1) + "%" : "–", esc(M.years[y].program)];
       }));
+    s += "</div>";
     var byLevel = {};
     CELLS.forEach(function (k) { var x = M.years[yr].cells[k]; if (x && x.level) (byLevel[x.level] = byLevel[x.level] || []).push(k); });
     var sayParts = Object.keys(byLevel).map(function (lv) { return "in the NAEP " + lv + " range for " + names(byLevel[lv]); });
     s += h.notes([
-      "<b>How " + esc(un.program) + " compares with NAEP.</b> It has not been mapped. Nothing here describes the current state test.",
-      "<b>Which test is right.</b> They are built for different purposes and measure different content. A difference between them is not an error in either.",
-      "<b>All of " + ST + ".</b> " + (m.covPop != null ? "For " + lc(ck) + " the " + yr + " mapping rests on schools with about " + f.pc(m.covPop) + " of students. " : "") + esc(st.flags.partial || "")
-    ], "On its last " + st.programs.sbac.short + " results, NCES placed " + S.name + "’s proficiency standards " + clauses(sayParts) + ". The current test, " + un.program + ", has not been compared with NAEP yet.",
-      ["Subtracting a " + esc(un.program) + " percentage from a NAEP percentage. The tests, the grades and the standards all differ.",
-        "Reading the mapping as a verdict on " + esc(un.program) + ". The mapping is older than the test."]);
-    s += h.usefor("explaining why state test percentages and NAEP percentages differ, before someone else explains it for you.", "predicting NAEP from " + esc(un.program) + ", or the reverse.");
-    s += h.srcs(["map2024", "map2022", "map2019", "cuts", "mast2026", "opi2024"]);
+      "<b>Anything about " + T_ + ".</b> " + esc(un.note),
+      "<b>How students did.</b> The mapping places a standard on the NAEP scale. It does not turn state test results into NAEP results.",
+      "<b>Whether the bar is right.</b> Where a state sets proficient is a policy choice.",
+      "<b>All of " + ST + " in " + yr + ".</b> " + esc(M.coverageNote || "")
+    ], "NCES has not yet placed " + (cur.name || "the current test") + "’s proficiency standard on the NAEP scale. For the earlier test, " + (old.name || "") + ", NCES placed the standards " + clauses(sayParts) + " in " + yr + ".",
+      ["Reading the mapping as a verdict on " + T_ + ". The mapping is older than the test.",
+        "Subtracting a state test percentage from a NAEP percentage. The tests, the grades and the standards all differ."]);
+    s += h.usefor("answering how demanding the earlier standard was, in NCES’s own terms.", "any statement about " + T_ + ", or turning state test scores into NAEP scores.");
+    s += h.srcs(["map2024", "map2022", "map2019", "cuts", "opi2024"]);
     el.innerHTML = s;
   };
 
@@ -418,7 +468,7 @@
 
   /* ================================================================== CLAIMS */
 
-  var VLAB = { yes: "Supported", part: "Partly supported", no: "Not supported", cant: "NAEP cannot say" };
+  var VLAB = { yes: "Supported", part: "Partly supported", no: "Not supported", cant: "NAEP cannot say", nc: "Not comparable" };
   var CHECK = {
     aboveNationAll: function () {
       var t = T.nation();
@@ -470,6 +520,16 @@
     },
     district: function () {
       return { v: "cant", why: esc(C.naep.districtResults.note), say: "NAEP reports " + ST + " as a whole. District and school results come from the state’s own test, " + esc(C.mapping.unmapped.program) + "." };
+    },
+    /* Two tests, two scales: a sentence that sets their results side by side is not comparable. */
+    crossScale: function () {
+      var t = curTest(), T_ = esc(t.name || "the state test");
+      return { v: "nc", why: "A " + T_ + " percentage and a NAEP percentage come from different tests, with different scales, grades and standards. A score means something only on its own scale. " + esc(C.mapping.unmapped.note), say: T_ + " and NAEP set proficient differently, so their percentages are not comparable. NCES has not yet placed " + T_ + "’s standard on the NAEP scale." };
+    },
+    /* A change of test, scale or cut score is a break. No sentence crosses it. */
+    acrossBreak: function () {
+      var st = C.stateTest, t = curTest(), T_ = esc(t.name || "the state test"), reg = (st.regimes || [])[0] || {}, sw = (st.statewide || []).filter(function (r) { return r.prog === st.current; });
+      return { v: "nc", why: esc(st.flags.notComparable || "") + " A change of test is a break, and no line or sentence crosses it.", say: T_ + " results start a new baseline in " + esc(reg.schoolYear || "its first year") + "." + (sw.length > 1 ? " The first change that can be read is " + esc(sw[0].schoolYear) + " to " + esc(sw[1].schoolYear) + ", on " + T_ + " alone." : "") };
     }
   };
   NX.CHECK = CHECK; NX.VLAB = VLAB;
@@ -477,9 +537,9 @@
   V.claims = function (el, o) {
     var st = C.statements || [], done = [];
     st.forEach(function (c) { var fn = CHECK[c.check], r = fn ? fn(c) : null; if (r) done.push({ c: c, r: r }); });
-    var cnt = { yes: 0, part: 0, no: 0, cant: 0 }; done.forEach(function (d) { cnt[d.r.v]++; });
+    var cnt = { yes: 0, part: 0, no: 0, cant: 0, nc: 0 }; done.forEach(function (d) { cnt[d.r.v]++; });
     var bits = [];
-    ["yes", "part", "no", "cant"].forEach(function (k) { if (cnt[k]) bits.push(f.words(cnt[k]) + " " + (k === "cant" ? (cnt[k] === 1 ? "is a question NAEP cannot answer" : "are questions NAEP cannot answer") : (cnt[k] === 1 ? "is " : "are ") + VLAB[k].toLowerCase())); });
+    ["yes", "part", "no", "cant", "nc"].forEach(function (k) { if (cnt[k]) bits.push(f.words(cnt[k]) + " " + (k === "cant" ? (cnt[k] === 1 ? "is a question NAEP cannot answer" : "are questions NAEP cannot answer") : k === "nc" ? (cnt[k] === 1 ? "sets results from two different tests side by side" : "set results from two different tests side by side") : (cnt[k] === 1 ? "is " : "are ") + VLAB[k].toLowerCase())); });
     var s = '<p class="answer">Of ' + f.words(done.length) + " claims you may hear about " + ST + "’s results, " + clauses(bits) + ".</p>";
     s += '<p class="because">Each verdict is worked out from the data on this site by a fixed rule, and each comes with a sentence that is safe to say instead.</p><div>';
     done.forEach(function (d) {

@@ -23,7 +23,9 @@ window.STATE_CONFIG = {
     title: "Montana on NAEP",
     publisher: "Prototype for the Next Gen NAEP design sprint",
     banner: "Prototype for discussion. Built from public NCES and Montana OPI sources. Not an official publication of NCES, the National Assessment Governing Board or the Montana Office of Public Instruction.",
-    checked: "2026-12-16"
+    checked: "2026-12-16",
+    /* A link back to whatever sits one level above this site. Remove it if nothing does. */
+    home: { label: "All prototypes", href: "../" }
   },
 
   /* Geographic neighbors only. No "similar states" claims are made. */
@@ -60,12 +62,15 @@ window.STATE_CONFIG = {
   },
 
   /* NCES Mapping State Proficiency Standards Onto the NAEP Scales.
-   * eq = NAEP-equivalent score of the state’s proficiency standard, se = its standard error,
-   * re = relative error (NCES treats values above 0.5 as a caution), level = NAEP achievement-level
-   * range NCES assigns, covSchools / covPop = percent of NAEP schools / of the student population the
-   * mapping rests on, pctState / pctNaep = percent meeting the state standard and percent at or above
-   * NAEP Proficient in the schools used for the mapping. */
+   * This is the one bridge between a state's proficiency standard and the NAEP scale. It places a
+   * STANDARD on the NAEP scale. It does not convert scores or percentages, so no state-test
+   * percentage is stored here beside a NAEP percentage.
+   * program = the state test whose standard was mapped (a key in stateTest.programs).
+   * eq = NAEP-equivalent score of that standard, se = its standard error, re = relative error
+   * (NCES treats values above 0.5 as a caution), level = NAEP achievement-level range NCES assigns,
+   * covSchools / covPop = percent of NAEP schools / of the student population the mapping rests on. */
   mapping: {
+    program: "sbac",
     latest: "2024",
     levelNote: "Changes in mapped achievement levels do not always correspond to statistically significant changes in the NAEP equivalent scores.",
     levelNoteSrc: "map2024",
@@ -82,51 +87,63 @@ window.STATE_CONFIG = {
       "2022": {
         program: "Smarter Balanced", src: "map2022",
         cells: {
-          G4M: { eq: 246, se: 1.3, re: 0.2, level: "Basic", pctState: 42.3, pctNaep: 38.0 },
-          G8M: { eq: 299, se: 1.4, re: 0.3, level: "Basic", pctState: 28.6, pctNaep: 28.5 },
-          G4R: { eq: 228, se: 1.0, re: 0.1, level: "Basic", pctState: 45.5, pctNaep: 33.7 },
-          G8R: { eq: 269, se: 1.0, re: 0.4, level: "Basic", pctState: 43.3, pctNaep: 29.1 }
+          G4M: { eq: 246, se: 1.3, re: 0.2, level: "Basic" },
+          G8M: { eq: 299, se: 1.4, re: 0.3, level: "Basic" },
+          G4R: { eq: 228, se: 1.0, re: 0.1, level: "Basic" },
+          G8R: { eq: 269, se: 1.0, re: 0.4, level: "Basic" }
         }
       },
       "2024": {
         program: "Smarter Balanced, in the schools that still gave it", src: "map2024",
         cells: {
-          G4M: { eq: 246, se: 1.9, re: 0.2, level: "Proficient", pctState: 45.2, pctNaep: 41.2, covSchools: 56.5, covPop: 51.9 },
-          G8M: { eq: 299, se: 2.5, re: 0.2, level: "Proficient", pctState: 34.2, pctNaep: 34.6, covSchools: 56.8, covPop: 55.1 },
-          G4R: { eq: 224, se: 1.3, re: 0.0, level: "Basic", pctState: 47.6, pctNaep: 33.5, covSchools: 56.9, covPop: 52.2 },
-          G8R: { eq: 269, se: 1.3, re: 0.4, level: "Basic", pctState: 43.4, pctNaep: 30.2, covSchools: 55.4, covPop: 54.8 }
+          G4M: { eq: 246, se: 1.9, re: 0.2, level: "Proficient", covSchools: 56.5, covPop: 51.9 },
+          G8M: { eq: 299, se: 2.5, re: 0.2, level: "Proficient", covSchools: 56.8, covPop: 55.1 },
+          G4R: { eq: 224, se: 1.3, re: 0.0, level: "Basic", covSchools: 56.9, covPop: 52.2 },
+          G8R: { eq: 269, se: 1.3, re: 0.4, level: "Basic", covSchools: 55.4, covPop: 54.8 }
         }
       }
     },
     coverageNote: "For 2024 NCES could link state test results for schools representing only about 52 to 55 percent of Montana’s students. In most states the figure is close to 100 percent. Montana was moving from Smarter Balanced to MAST that year.",
     unmapped: {
       program: "MAST",
-      note: "MAST, the state test since 2024-25, has not been placed on the NAEP scale. NCES’s newest mapping (2024) uses the last Smarter Balanced results."
+      note: "MAST, the state test since 2024-25, has not been placed on the NAEP scale. NCES’s newest mapping (2024) covers the earlier test, Smarter Balanced."
     }
   },
 
+  /* The state's own test. One program is current. An earlier program is closed history: it is named,
+   * none of its results are shown, and nothing is computed across the change of tests.
+   * Rules the site applies: a state-test result is never set beside a NAEP result or another
+   * state's result, and change is read only within one test. */
   stateTest: {
+    current: "mast",
     status: "statewide figures verified",
     statusNote: "The statewide MAST percentages are from OPI’s own releases. State test results by grade are not shown on this site because they have not been confirmed against a primary source.",
     metric: "Percent of students at or above proficient, grades 3 to 8 combined",
+    metricShort: "percent proficient, grades 3 to 8",
+    changeNote: "Percent proficient counts the students above one line, so it is the weakest way to measure change. This site has no margin of error for it.",
+    /* NAEP subject -> the matching field in `statewide`, and what the state test calls it. */
+    subjects: {
+      reading: { key: "ela", label: "English language arts" },
+      math: { key: "math", label: "math" }
+    },
     programs: {
       sbac: {
-        name: "Smarter Balanced", short: "Smarter Balanced", span: "through 2023-24",
-        note: "Montana’s state test in grades 3 to 8 through 2023-24. NCES placed its proficiency standard on the NAEP scale for 2019, 2022 and 2024.",
+        name: "Smarter Balanced", short: "Smarter Balanced", span: "through 2023-24", closed: true,
+        note: "Montana’s state test in grades 3 to 8 through 2023-24. It is closed history: its results are not comparable with MAST, and none are shown on this site. NCES placed its proficiency standard on the NAEP scale for 2019, 2022 and 2024.",
         src: "map2022"
       },
       mast: {
         name: "MAST", short: "MAST", longName: "Montana Aligned to Standards Through-Year", span: "2024-25 on",
         who: "Nearly every student in the tested grades", grades: "Grades 3 to 8", when: "Every year, in short testlets across the school year",
-        reports: "Students, schools, districts and the state", comparable: "With itself from 2024-25 on. Not with other states, and not with Smarter Balanced.",
+        reports: "Students, schools, districts and the state", comparable: "With itself from 2024-25 on. Not with other states’ tests, not with NAEP, and not with Smarter Balanced.",
         setBy: "The state, against Montana’s own content standards",
         note: "A through-year test given in short testlets across the school year. Piloted for two years. Its first full statewide administration was in 2024-25, which OPI calls a new baseline.",
         src: "mast2025"
       }
     },
-    /* A regime starts when results stop being comparable with the years before. */
+    /* A regime starts when results stop being comparable with the years before. It is drawn as a hard break. */
     regimes: [
-      { year: 2025, label: "MAST becomes the statewide test", note: "OPI describes 2024-25 as a new baseline for measuring future progress." }
+      { year: 2025, schoolYear: "2024-25", from: "sbac", to: "mast", label: "MAST becomes the statewide test", note: "OPI describes 2024-25 as a new baseline for measuring future progress." }
     ],
     flags: {
       partial: "In 2023-24 about 54 percent of grade 3 to 8 students took Smarter Balanced: those in schools outside the MAST pilot. That is not the same population as earlier years.",
@@ -135,7 +152,7 @@ window.STATE_CONFIG = {
       combined: "MAST percentages here combine grades 3 to 8. NAEP reports grades 4 and 8 separately."
     },
     flagSrc: { partial: "opi2024" },
-    /* Statewide results, all tested grades combined. */
+    /* Statewide results of the current test only, all tested grades combined. */
     statewide: [
       { y: 2025, schoolYear: "2024-25", prog: "mast", ela: 43.1, math: 36.9, src: "mast2025" },
       { y: 2026, schoolYear: "2025-26", prog: "mast", ela: 45.6, math: 40.5, src: "mast2026" }
@@ -202,6 +219,8 @@ window.STATE_CONFIG = {
     { id: "law-worked", claim: "The early literacy law is raising reading scores.", check: "initiative", initiative: "hb352" },
     { id: "gap-closing", claim: "The gap between American Indian and White students is closing.", check: "gapChange", variable: "SDRACE", a: "1", b: "5", year: "2019" },
     { id: "grade-level", claim: "Most {state} students are not reading at grade level.", check: "gradeLevel" },
+    { id: "cross-scale", claim: "{state}’s own test shows more students proficient than NAEP does, so the state test is too easy.", check: "crossScale" },
+    { id: "across-break", claim: "{state}’s proficiency rates changed when the state switched tests.", check: "acrossBreak" },
     { id: "district", claim: "Our district did better than the state on NAEP.", check: "district" }
   ],
 
